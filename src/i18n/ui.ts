@@ -29,7 +29,7 @@ const nn = {
     },
     {
       heading: 'Lærer orda dine',
-      text: 'Namn og faguttrykk legg du i «Skaldens ord», så kjenner modellen dei att. Skriv han eit ord feil på same måten kvar gong, lagar du ei retting: «Rosen borg» blir «Rosenborg» før teksten blir sett inn.',
+      text: 'Namn og faguttrykk legg du i «Kenningar», så kjenner modellen dei att. Skriv han eit ord feil på same måten kvar gong, lagar du ei retting: «Rosen borg» blir «Rosenborg» før teksten blir sett inn.',
     },
   ],
 
@@ -54,7 +54,7 @@ const nn = {
   agentsHeading: 'For KI-agentar',
   agentsIntroBefore: 'Alt du kan stille inn i Skald, kan ein agent stille inn med kommandoen',
   agentsIntroAfter:
-    ': rettingar, «Skaldens ord», mikrofonar, talemodell og innstillingar. Kvar kommando svarar med JSON når han får',
+    ': rettingar, «Kenningar», mikrofonar, talemodell og innstillingar. Kvar kommando svarar med JSON når han får',
   agentsYouSay: 'Du skriv:',
   agentsExchange: 'Skald skreiv «Rosen borg», det skal vere «Rosenborg».',
   agentsAgentRuns: 'Agenten køyrer:',
@@ -64,7 +64,7 @@ const nn = {
   commands: [
     ['skald last, skald history', 'Den siste teksten, eller dei fem siste'],
     ['skald fix list|add|remove', 'Rettingar'],
-    ['skald vocab list|add|remove|sentence', '«Skaldens ord», og setninga dei opnar med'],
+    ['skald vocab list|add|remove|sentence', '«Kenningar», og setninga dei opnar med'],
     ['skald config get|set', 'Tasten, bokmål eller nynorsk, utsjånaden på overlegget, lydar og meir'],
     ['skald mic list|use|order', 'Mikrofonane og rekkjefølgja deira'],
     ['skald model list|use', 'Talemodellane, og kva for nokre som er lasta ned'],
@@ -131,7 +131,7 @@ const nb: Texts = {
     },
     {
       heading: 'Lærer ordene dine',
-      text: 'Navn og faguttrykk legger du i «Skaldens ord», så kjenner modellen dem igjen. Skriver den et ord feil på samme måte hver gang, lager du en retting: «Rosen borg» blir «Rosenborg» før teksten settes inn.',
+      text: 'Navn og faguttrykk legger du i «Kenningar», så kjenner modellen dem igjen. Skriver den et ord feil på samme måte hver gang, lager du en retting: «Rosen borg» blir «Rosenborg» før teksten settes inn.',
     },
   ],
 
@@ -156,7 +156,7 @@ const nb: Texts = {
   agentsHeading: 'For KI-agenter',
   agentsIntroBefore: 'Alt du kan stille inn i Skald, kan en agent stille inn med kommandoen',
   agentsIntroAfter:
-    ': rettinger, «Skaldens ord», mikrofoner, talemodell og innstillinger. Hver kommando svarer med JSON når den får',
+    ': rettinger, «Kenningar», mikrofoner, talemodell og innstillinger. Hver kommando svarer med JSON når den får',
   agentsYouSay: 'Du skriver:',
   agentsExchange: 'Skald skrev «Rosen borg», det skal være «Rosenborg».',
   agentsAgentRuns: 'Agenten kjører:',
@@ -166,7 +166,7 @@ const nb: Texts = {
   commands: [
     ['skald last, skald history', 'Den siste teksten, eller de fem siste'],
     ['skald fix list|add|remove', 'Rettinger'],
-    ['skald vocab list|add|remove|sentence', '«Skaldens ord», og setningen de åpner med'],
+    ['skald vocab list|add|remove|sentence', '«Kenningar», og setningen de åpner med'],
     ['skald config get|set', 'Tasten, bokmål eller nynorsk, utseendet på overlegget, lyder og mer'],
     ['skald mic list|use|order', 'Mikrofonene og rekkefølgen deres'],
     ['skald model list|use', 'Talemodellene, og hvilke som er lastet ned'],
