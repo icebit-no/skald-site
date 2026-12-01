@@ -9,7 +9,7 @@ COPY . .
 # the request (src/releases.ts reads it from /run/secrets); without one it is made anonymously.
 RUN --mount=type=secret,id=github_token npm test && npm run build
 
-FROM nginx:1.31.9-alpine3.24@sha256:fb4658584bd9a916ffb6f6e365f97c25cfdb2923801f551ea08356e695f14ff7
+FROM nginx:1.31.10-alpine3.24@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /site/dist /usr/share/nginx/html
 # The image's own entry point rewrites files in /etc/nginx, which an unprivileged user on a read-only file system
