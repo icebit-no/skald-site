@@ -21,10 +21,31 @@ test("once a release is out, each system gets that release's file", () => {
   assert.equal(release.url, 'https://github.com/icebit-no/skald/releases/tag/v0.1.0');
   const download = 'https://github.com/icebit-no/skald/releases/download/v0.1.0';
   assert.deepEqual(release.files, {
-    macos: { file: 'Skald-0.1.0.zip', url: `${download}/Skald-0.1.0.zip` },
-    windows: { file: 'skald-0.1.0-windows-x86_64.zip', url: `${download}/skald-0.1.0-windows-x86_64.zip` },
-    linux: { file: 'skald-0.1.0-linux-x86_64.tar.gz', url: `${download}/skald-0.1.0-linux-x86_64.tar.gz` },
+    macos: { file: 'Skald-0.1.0.dmg', url: `${download}/Skald-0.1.0.dmg`, image: true },
+    windows: { file: 'skald-0.1.0-windows-x86_64.zip', url: `${download}/skald-0.1.0-windows-x86_64.zip`, image: false },
+    linux: { file: 'skald-0.1.0-linux-x86_64.tar.gz', url: `${download}/skald-0.1.0-linux-x86_64.tar.gz`, image: false },
   });
+});
+
+test('a release without a disk image, as rc.1 to rc.3, offers the Mac its zip, after Homebrew', () => {
+  const [release] = fixture('releases-stable').filter((r) => r.tag === 'v0.1.0');
+  const withoutImage = { ...release, assets: release.assets.filter((a) => !a.name.endsWith('.dmg')) };
+  const current = currentRelease([withoutImage]);
+  assert.deepEqual(current?.files.macos, {
+    file: 'Skald-0.1.0.zip',
+    url: 'https://github.com/icebit-no/skald/releases/download/v0.1.0/Skald-0.1.0.zip',
+    image: false,
+  });
+  assert.deepEqual(
+    waysFor('macos', current).map((way) => `${way.kind === 'package' ? way.id : way.file}${way.first ? '*' : ''}`),
+    ['homebrew*', 'Skald-0.1.0.zip'],
+  );
+});
+
+test('a release with neither of the Mac’s files offers the Mac none', () => {
+  const [release] = fixture('releases-stable').filter((r) => r.tag === 'v0.1.0');
+  const withoutMac = { ...release, assets: release.assets.filter((a) => !a.name.startsWith('Skald-')) };
+  assert.equal(currentRelease([withoutMac])?.files.macos, undefined);
 });
 
 test('a draft, a newer pre-release and a later fix on an older line do not take the latest release’s place', () => {
@@ -36,7 +57,7 @@ test('a draft, a newer pre-release and a later fix on an older line do not take 
 
 test('a system whose file the release lacks gets no file', () => {
   const [release] = fixture('releases-stable').filter((r) => r.tag === 'v0.1.0');
-  const withoutLinux = { ...release, assets: release.assets.filter((a) => a.name !== fileNames('0.1.0').linux) };
+  const withoutLinux = { ...release, assets: release.assets.filter((a) => !fileNames('0.1.0').linux.includes(a.name)) };
   const current = currentRelease([withoutLinux]);
   assert.equal(current?.files.linux, undefined);
   assert.ok(current?.files.macos);
@@ -60,11 +81,11 @@ test('winget and the AUR wait for their flag, and are listed last, marked', () =
   );
 });
 
-test("with a release out, each card offers the release's file after the packages that are there", () => {
+test("with a release out, each card offers the release's file after the packages that are there, the Mac's disk image before them", () => {
   const release = currentRelease(fixture('releases-stable'));
   const summary = (system: 'macos' | 'windows' | 'linux', ready = packageReady) =>
     waysFor(system, release, ready).map((way) => `${way.kind === 'package' ? way.id : 'file'}${way.first ? '*' : ''}`);
-  assert.deepEqual(summary('macos'), ['homebrew*', 'file']);
+  assert.deepEqual(summary('macos'), ['file*', 'homebrew']);
   assert.deepEqual(summary('windows'), ['scoop*', 'file', 'winget']);
   assert.deepEqual(summary('linux'), ['file*', 'aur']);
   // Once the lead turns the flags on, winget and the AUR come back in the plan's order.
