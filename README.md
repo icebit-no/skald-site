@@ -152,9 +152,9 @@ scripts/capture/encode.sh /tmp/skald-takes   # into src/media/
 ## Thomas's note
 
 «Frå Thomas», before the install commands, is Thomas's own note: why he made Skald, and that all of it was made with
-AI and is open source. Its text is `note` in `src/i18n/ui.ts`, in nynorsk and bokmål: plain paragraphs, his name,
-a place and the date. While it has no paragraphs the section is not built; a test fails when only one language has
-it, or a signature has no note.
+AI and is open source. Its text is `note` in `src/i18n/ui.ts`: plain paragraphs, his name and the date. He wrote it
+in nynorsk, and both pages show it as he wrote it, the bokmål page too, with `lang="nn"` on the letter. While it has
+no paragraphs the section is not built; a test fails when a signature has no note.
 
 Beside the note, and under it on a narrow screen, stands a figure in the style of a rock carving
 (`src/components/Carving.astro`): a man with a hammer and a chisel cutting the icon's rune into a stone, to say that
