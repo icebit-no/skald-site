@@ -3,11 +3,12 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   site: 'https://skald.icebit.app',
-  // Every address is built without a trailing slash: /nb, not /nb/.
+  // Every address is built without a trailing slash: /nb, not /nb/. Cloudflare Pages serves nb.html at /nb and sends
+  // /nb/ and /nb.html there; nb/index.html would be served at /nb/ instead.
   trailingSlash: 'never',
   build: {
     format: 'file',
-    // nginx sends a content security policy without 'unsafe-inline', so no style or script may be inlined.
+    // The content security policy in public/_headers has no 'unsafe-inline', so no style or script may be inlined.
     inlineStylesheets: 'never',
   },
   vite: {

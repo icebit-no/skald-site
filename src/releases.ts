@@ -1,12 +1,10 @@
 // Skald's releases on GitHub, read once per build for «Sagaen» and the download button. The site is built again to
 // show a new release.
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import process from 'node:process';
 
 const repository = 'icebit-no/skald';
 export const releasesUrl = `https://github.com/${repository}/releases`;
-// Where a Docker build mounts the token it is given as a secret (Dockerfile, .github/workflows).
-const tokenSecret = '/run/secrets/github_token';
 
 export interface Asset {
   name: string;
@@ -55,12 +53,7 @@ export function toReleases(list: GitHubRelease[]): Release[] {
 
 /** A token raises GitHub's limit for the build machine; without one the request is made anonymously. */
 function token(): string | undefined {
-  const fromEnvironment = process.env.GITHUB_TOKEN?.trim();
-  if (fromEnvironment) {
-    return fromEnvironment;
-  }
-
-  return existsSync(tokenSecret) ? readFileSync(tokenSecret, 'utf8').trim() || undefined : undefined;
+  return process.env.GITHUB_TOKEN?.trim() || undefined;
 }
 
 async function fetchReleases(): Promise<GitHubRelease[]> {

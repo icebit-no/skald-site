@@ -2,8 +2,9 @@ version: 2
 
 # Monthly, and only releases at least 3 days old, so a bad or compromised release has time to be pulled first.
 updates:
+  # The site's own packages, and Wrangler for the deploy job in deploy/.
   - package-ecosystem: npm
-    directory: /
+    directories: ["/", "/deploy"]
     schedule:
       interval: monthly
     cooldown:
@@ -12,13 +13,6 @@ updates:
       minor-and-patch:
         patterns: ["*"]
         update-types: [minor, patch]
-
-  - package-ecosystem: docker
-    directory: /
-    schedule:
-      interval: monthly
-    cooldown:
-      default-days: 3
 
   - package-ecosystem: github-actions
     directory: /

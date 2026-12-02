@@ -1,22 +1,28 @@
-name: Build
+name: Build and deploy
 
-# On every pull request and push to main: builds the site and runs its checks (npm test, then npm run build, which
-# fails when a page lacks its other language, has an inline script or style the content security policy would
-# refuse, loads anything from another host, or links to a page or fragment that is not built), once as it will be
-# when Skald has a release out (src/fixtures/) and once with Skald's releases as they are, and builds the image and
-# serves it once the way svalbard runs it. GitHub's own runners: the repository is public.
+# On every pull request and push to main, once a day and by hand: builds the site and runs its checks (npm test, then
+# npm run build, which fails when a page lacks its other language, has an inline script or style the content security
+# policy would refuse, loads anything from another host, links to a page or fragment that is not built, or when
+# _headers lacks the policy or the cache rules), once as it will be when Skald has a release out (src/fixtures/) and
+# once with Skald's releases as they are, then serves dist/ as Cloudflare Pages does and asks it for each kind of
+# address. On main, and only there, the deploy job uploads that dist/ to the Pages project skald-site; the daily run
+# lets «Sagaen» and the download button pick up a new Skald release. GitHub's own runners: the repository is public.
 
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push to a pull request makes its older run moot; on main every run finishes, so no deploy is cut short.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   site:
@@ -43,76 +49,56 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-  image:
-    name: Build and serve the image
+      # Wrangler from its own lock file in deploy/, without install scripts, serves dist/ the way Pages does.
+      - run: npm ci --prefix deploy --no-audit --no-fund --ignore-scripts
+      - run: npm run check:pages
+
+      # The deploy job uploads exactly what was built and checked here.
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    name: Deploy to Cloudflare Pages
+    needs: site
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      IMAGE: skald-site:ci
-      CONTAINER: skald-site-ci
-      DOCKER_BUILD_SUMMARY: "false"
-      DOCKER_BUILD_RECORD_UPLOAD: "false"
+    timeout-minutes: 10
+    # The environment admits only main and holds the token: a run on a pull request or another branch, even one that
+    # changes this workflow, cannot read it, and a job that does not name the environment gets nothing.
+    environment:
+      name: cloudflare-pages
+      url: https://skald.icebit.app
+    concurrency:
+      group: cloudflare-pages
+      cancel-in-progress: false
     steps:
+      # Only Wrangler's lock file is taken from the repository; this job runs none of the site's code.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: deploy
 
-      # Never pushed; svalbard is linux/amd64 like the runner.
-      - name: Build
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          context: .
-          platforms: linux/amd64
-          load: true
-          push: false
-          tags: ${{ env.IMAGE }}
-          secrets: |
-            github_token=${{ github.token }}
+          node-version-file: .nvmrc
 
-      # Runs the image as svalbard does (unprivileged, read-only, no capabilities) and asks its nginx, which listens
-      # on the container's own loopback, from inside the container.
-      - name: Serve and check
-        run: |
-          docker run --detach --name "$CONTAINER" --read-only --tmpfs /tmp --cap-drop=all \
-            --security-opt=no-new-privileges "$IMAGE" > /dev/null
-          get() { docker exec "$CONTAINER" wget -q -S -O /dev/null "http://127.0.0.1:3107$1" 2>&1; }
+      - run: npm ci --prefix deploy --no-audit --no-fund --ignore-scripts
 
-          deadline=$((SECONDS + 60))
-          until get / > /dev/null || [ "$SECONDS" -ge "$deadline" ]; do
-            sleep 1
-          done
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
 
-          failed=0
-          if [ "$(docker exec "$CONTAINER" id -u)" = "0" ]; then
-            echo "::error::nginx runs as root."
-            failed=1
-          fi
-          for page in / /nb /icon-32.png /robots.txt; do
-            if ! get "$page" > /dev/null; then
-              echo "::error::$page did not answer 200."
-              failed=1
-            fi
-          done
-          for page in / /nb; do
-            if ! get "$page" | grep -q "Content-Security-Policy: default-src 'none'"; then
-              echo "::error::$page has no content security policy."
-              failed=1
-            fi
-          done
-          if ! get /nb/ | grep -q "301 Moved Permanently"; then
-            echo "::error::/nb/ is not sent to /nb."
-            failed=1
-          fi
-          if get /finst-ikkje > /dev/null; then
-            echo "::error::An unknown address answered 200, not 404."
-            failed=1
-          fi
-          if [ "$failed" -ne 0 ]; then
-            docker logs "$CONTAINER"
-            exit 1
-          fi
-          echo "The image serves every page from a read-only, unprivileged container."
-
-      - name: Clean up
-        if: always()
-        run: docker rm --force "$CONTAINER" > /dev/null 2>&1 || true
+      # Direct Upload: Wrangler sends the files Pages does not have yet and makes the deployment on the production
+      # branch. The token can only edit Pages projects in the account.
+      - name: Deploy
+        run: deploy/node_modules/.bin/wrangler pages deploy dist --project-name=skald-site --branch=main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
