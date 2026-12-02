@@ -90,7 +90,7 @@ const nn = {
 
   modelsHeading: 'Talemodellane',
   modelsIntro:
-    'NB-Whisper er Whisper frå OpenAI, trena vidare av Nasjonalbiblioteket på norsk tale. Skald brukar NB-Whisper Large, som skriv færrast feil. NB-ASR Bokfink, den nyaste modellen til Nasjonalbiblioteket, kjem som eit val, merkt beta.',
+    'NB-Whisper er Whisper frå OpenAI, trena vidare av Nasjonalbiblioteket på norsk tale. Skald brukar NB-Whisper Large som standard. NB-ASR Bokfink og Nordlyd 1.7B, dei nyaste modellane til Nasjonalbiblioteket, kjem som val, merkte beta.',
   modelsCaption: 'Feil per 100 ord på FLEURS, lågare er betre',
   modelColumn: 'Modell',
   errorsColumn: 'Feil per 100 ord',
@@ -101,7 +101,7 @@ const nn = {
   modelsNoteBefore: 'Tala er frå',
   modelsNotePaper: 'artikkelen til Nasjonalbiblioteket om NB-Whisper',
   modelsNoteAfter:
-    ', målte på same måten for kvar modell på FLEURS, ei open samling med opplesne setningar. Bokfink er berre målt på dei eigne testsetta til Nasjonalbiblioteket, så han står utan stolpe til han er målt på same måten.',
+    ', målte på same måten for kvar modell på FLEURS, ei open samling med opplesne setningar. Bokfink og Nordlyd er ikkje målte på FLEURS, så dei står utan stolpe til dei er målte på same måten.',
   creditBefore: 'Talemodellane er laga av',
   creditAfter:
     'og delte under Apache 2.0-lisensen. Skald lastar ned modellen frå Hugging Face første gongen appen startar.',
@@ -263,7 +263,7 @@ const nb: Texts = {
 
   modelsHeading: 'Talemodellene',
   modelsIntro:
-    'NB-Whisper er Whisper fra OpenAI, trent videre av Nasjonalbiblioteket på norsk tale. Skald bruker NB-Whisper Large, som skriver færrest feil. NB-ASR Bokfink, Nasjonalbibliotekets nyeste modell, kommer som et valg, merket beta.',
+    'NB-Whisper er Whisper fra OpenAI, trent videre av Nasjonalbiblioteket på norsk tale. Skald bruker NB-Whisper Large som standard. NB-ASR Bokfink og Nordlyd 1.7B, Nasjonalbibliotekets nyeste modeller, kommer som valg, merket beta.',
   modelsCaption: 'Feil per 100 ord på FLEURS, lavere er bedre',
   modelColumn: 'Modell',
   errorsColumn: 'Feil per 100 ord',
@@ -274,7 +274,7 @@ const nb: Texts = {
   modelsNoteBefore: 'Tallene er fra',
   modelsNotePaper: 'Nasjonalbibliotekets artikkel om NB-Whisper',
   modelsNoteAfter:
-    ', målt på samme måte for hver modell på FLEURS, en åpen samling med opplest tale. Bokfink er bare målt på Nasjonalbibliotekets egne testsett, så den står uten stolpe til den er målt på samme måte.',
+    ', målt på samme måte for hver modell på FLEURS, en åpen samling med opplest tale. Bokfink og Nordlyd er ikke målt på FLEURS, så de står uten stolpe til de er målt på samme måte.',
   creditBefore: 'Talemodellene er laget av',
   creditAfter:
     'og delt under Apache 2.0-lisensen. Skald laster ned modellen fra Hugging Face første gang appen starter.',
