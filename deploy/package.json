@@ -5,5 +5,9 @@
   "license": "MIT",
   "dependencies": {
     "wrangler": "4.169.1"
+  },
+  "//": "ws is held at 8.23.1, past GHSA-37g9-w4hg-h9qr, because miniflare (in wrangler 4.169.1 and 4.170.0) pins ws 8.21.0. Drop the override once a wrangler release brings a miniflare with ws 8.23.0 or later.",
+  "overrides": {
+    "ws": "8.23.1"
   }
 }
