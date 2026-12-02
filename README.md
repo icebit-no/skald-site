@@ -248,7 +248,7 @@ Done once, by hand, on 2026-12-02; kept here as the record of how it was set up.
    gh variable set CLOUDFLARE_ACCOUNT_ID --env cloudflare-pages -R icebit-no/skald-site --body "<account ID>"
    ```
 
-What is left after the first deploy (Thomas):
+After the first deploy (done on 2026-12-02):
 
 6. Add the custom domain: Workers & Pages → `skald-site` → Custom domains → Set up a custom domain →
    `skald.icebit.app`. The zone `icebit.app` is in the same account, so Cloudflare makes the proxied CNAME record
@@ -258,7 +258,10 @@ What is left after the first deploy (Thomas):
 7. Check that the zone does not rewrite the pages: Email Address Obfuscation (Security → Settings) and Rocket Loader
    (Speed → Optimization → Content) off for the zone, or a Configuration Rule for the hostname `skald.icebit.app` that
    turns both off. `no-transform` already keeps e-mail obfuscation off every page but the 404 page. Leave Web
-   Analytics off for the project: it adds a script from another host.
+   Analytics off for the project: it adds a script from another host. On 2026-12-02 `/` and `/nb` came back from
+   skald.icebit.app byte for byte as from skald-site.pages.dev, with the zone's settings left as they were. The
+   404 page did not: Cloudflare adds its bot-detection script (`/cdn-cgi/challenge-platform`) to a response
+   without `no-transform`, and the content security policy blocks it.
 8. Check the site:
 
    ```sh
