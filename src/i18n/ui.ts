@@ -5,12 +5,13 @@ import type { Lang } from './languages';
 const nn = {
   title: 'Skald – Du snakkar. Skalden skriv.',
   description:
-    'Hald inne ein tast, snakk norsk, slepp. Teksten står der markøren er. Talemodellar frå Nasjonalbiblioteket, rett på maskina di. Gratis og open kjeldekode.',
+    'Norsk diktering som køyrer på di eiga maskin. Hald inne ein tast, snakk, slepp. Teksten står der markøren er. Talemodellar frå Nasjonalbiblioteket. Gratis og open kjeldekode.',
   languageNav: 'Språk',
 
+  kicker: 'Norsk diktering som køyrer på di eiga maskin',
   tag1: 'Du snakkar.',
   tag2: 'Skalden skriv.',
-  sub: 'Hald inne ein tast, snakk norsk, slepp. Teksten står der markøren er. Talemodellar frå Nasjonalbiblioteket, rett på maskina di. Gratis og open kjeldekode.',
+  sub: 'Hald inne ein tast, snakk, slepp. Teksten står der markøren er. Gratis og open kjeldekode.',
   scene:
     'Linosnitt: eit langskip med råsegl og skjold langs ripa på ein mørk fjord. Skalden står i stamnen, og røysta hans stig opp, blir til nordlys og endar som ei rad med runer.',
   skaldFor: (system: string) => `Skald for ${system}`,
@@ -20,83 +21,59 @@ const nn = {
   sourceOnGitHub: 'Kjeldekode på GitHub',
 
   pointsHeading: 'Kva Skald gjer',
-  points: [
-    {
-      heading: 'Kan norsk',
-      text: 'Skald skriv med talemodellane til Nasjonalbiblioteket, som er trena på norsk tale frå NRK, Stortinget og lydbøker. Teksten kan stå på bokmål eller nynorsk; du vel sjølv.',
+  // The point about Norwegian quotes the two numbers src/models.ts has from the National Library's paper; a test
+  // checks that they are the same. `linked` is the sentence that links to the National Library's AI lab.
+  points: {
+    local: {
+      heading: 'Alt blir på maskina',
+      text: 'Talemodellen køyrer på di eiga maskin, og lyden og teksten blir verande der. Ingenting går til skya: ingen skyteneste, inga sporing. Nettet blir brukt berre til å laste ned talemodellen og sjå etter ein ny versjon.',
     },
-    {
-      heading: 'Held tett',
-      text: 'Lyden blir verande på maskina di. Skald sender ingenting nokon stad: ingen skyteneste, inga sporing. Nettet blir brukt berre til å laste ned talemodellen og sjå etter ein ny versjon.',
+    norwegian: {
+      heading: 'God på norsk',
+      linked: 'Skald skriv med talemodellane til Nasjonalbiblioteket',
+      text: ', trena på norsk tale frå NRK, Stortinget og lydbøker. I Nasjonalbiblioteket si måling gjer NB-Whisper Large 6,6 feil per 100 ord på norsk. Whisper large-v3 frå OpenAI gjer 10,4 i same måling.',
+      seeModels: 'Sjå målingane',
     },
-    {
-      heading: 'Lærer orda dine',
-      text: 'Namn og faguttrykk legg du i «Kenningar», så kjenner modellen dei att. Skriv han eit ord feil på same måten kvar gong, lagar du ei retting: «Rosen borg» blir «Rosenborg» før teksten blir sett inn.',
-    },
-  ],
-
-  showcaseHeading: 'Slik verkar det',
-  showcaseIntro:
-    'Hald inne tasten, snakk og slepp. Eit lite overlegg nedst på skjermen viser kva Skald gjer, og teksten blir sett inn der markøren er.',
-  takeCaption:
-    'Medan du snakkar, viser overlegget tida og lyden. Når du slepp, går ein meissel over opptaket medan talemodellen skriv, og stolpane blir til runer. Teksten står alt der markøren er når overlegget går.',
-  takeAlt:
-    'Klipp: Over eit dokument som byrjar med «Hei Kari,» står overlegget, ein pinne av mørk eik, nedst på skjermen. Medan du snakkar, viser det ein raud prikk, tida, lydstolpar og «slepp ⌘». Når tasten er sleppt, går ein gul meissel over stolpane, dei blir til runer, og setninga «Kan du sende meg notata frå møtet i går? Eg ser på dei før lunsj.» står i dokumentet der markøren var.',
-  themesHeading: 'Utsjånaden på overlegget',
-  themesIntro:
-    'Utsjånaden vel du i innstillingane. Usynleg viser ingenting; då fortel lydane og prikkane i menylinja kva Skald gjer.',
-  themes: [
-    {
-      name: 'Runepinne (standard)',
-      text: 'Ein runepinne av mørk eik: lydstolpane er hakk etter kniven, og runene blir skorne inn bak meisselen.',
-      alt: 'Klipp: overlegget Runepinne, ein pinne av mørk eik. Lydstolpar og «slepp ⌘» medan du snakkar, så ein meissel over stolpane, som blir til runer, og «rister …».',
-    },
-    {
-      name: 'Smidd jern',
-      text: 'Ei hamra jernplate med runde naglar. Gullkanten er to ormar i urnesstil som bit kvarandre i halen.',
-      alt: 'Klipp: overlegget Smidd jern, ei mørk jernplate med gullkant. Lydstolpar og «slepp ⌘» medan du snakkar, så ein meissel over stolpane, som blir til runer, og «rister …».',
-    },
-    {
-      name: 'Rund',
-      text: 'Ein kapsel i materialet og skrifta til systemet, lys eller mørk som systemet. Ingen pynt og ingen runer.',
-      alt: 'Klipp: overlegget Rund, ein mørk kapsel. Lydstolpar og «slepp ⌘» medan du snakkar, så ein gul meissel over stolpane og «rister …».',
-    },
-  ],
-  systemHeading: 'Temaet System',
-  systemIntro:
-    'System ser ut som systemet Skald køyrer på. Der Skald ikkje har ein eigen utsjånad for systemet, ser System ut som Rund.',
-  systemLooks: {
-    macos: {
-      name: 'macOS',
-      text: 'Ein kapsel i Liquid Glass som i macOS 26, med aksentfargen din. På eldre macOS ser System ut som Rund.',
-      alt: 'Klipp: overlegget i temaet System på macOS 26, ein kapsel i Liquid Glass. Ein kveldshimmel over åsar skin uskarpt gjennom glaset. Lydstolpar og «slepp ⌘» medan du snakkar, så går ein meissel i aksentfargen, her blå, over stolpane, og «rister …».',
-    },
-    windows: {
-      name: 'Windows 11',
-      text: 'Eit flyout-vindauge som i Windows 11, i akryl og med aksentfargen din.',
-      alt: 'Klipp: overlegget i temaet System på Windows 11.',
-    },
-    omarchy: {
-      name: 'Linux med Omarchy',
-      text: 'Ein boks i det Omarchy-temaet du har no, med kantane og skrifta til terminalane.',
-      alt: 'Klipp: overlegget i temaet System på Omarchy.',
+    systems: {
+      heading: 'Mac, Windows og Linux',
+      text: 'Skald er laga for macOS, Windows og Linux, og kan sjå ut som resten av maskina: Liquid Glass på macOS 26, akryl på Windows 11 og temaet ditt på Omarchy.',
     },
   },
-  settingsHeading: 'Innstillingane',
-  settingsCaption:
-    'Fana Generelt: tasten du held inne, skriftspråket, lydane, mikrofonane og utsjånaden på overlegget.',
-  settingsAlt:
-    'Skjermbilete av vindauget Innstillingar i Skald, mørkt, med fana Generelt open: Høgre ⌘ som tast, nynorsk vald, tre brytarar, lydsetta, fire mikrofonar i rekkjefølgje og fem ruter for utsjånaden på overlegget, der Runepinne er vald.',
+  systemsAlt:
+    'Bilete delt i tre med skrå liner: Skald nedst på skjermen i macOS, i Windows 11 og i Omarchy, kvar stad i utsjånaden til systemet.',
+  systemsCaption:
+    'Temaet System på kvart system: ein kapsel i Liquid Glass på macOS 26, eit flyout-vindauge i akryl på Windows 11 og ein boks i temaet ditt på Omarchy.',
+  // The themes are the five Skald comes with (docs/design.md in icebit-no/skald, Overlay).
+  themesText:
+    'Skald kan sjå ut som systemet ditt, anten det er macOS, Windows eller Omarchy, eller som eitt av temaa som følgjer med. Runepinne og Smidd jern er vikinginspirerte. Det finst andre òg: Rund er heilt enkel, og Usynleg viser ingenting.',
+
+  howHeading: 'Slik verkar det',
+  howIntro: 'Hald inne ein tast, snakk og slepp. Teksten blir sett inn der markøren er.',
+  howSteps: [
+    { heading: 'Hald inne tasten', text: 'Skald kjem fram nedst på skjermen.' },
+    { heading: 'Snakk', text: 'Du ser tida og lyden medan du snakkar.' },
+    { heading: 'Slepp', text: 'Talemodellen skriv, på di eiga maskin.' },
+    { heading: 'Teksten står der', text: 'Han blir sett inn der markøren er.' },
+  ],
+  // The words in the drawn scene: the text field's, what is said, and Skald's own hint and «rister …», which the
+  // app writes the same way in this language (docs/design.md in icebit-no/skald, Overlay).
+  howScene: {
+    greeting: 'Hei Kari,',
+    sentence: 'Kan du sende meg notata frå møtet i går? Eg ser på dei før lunsj.',
+    youSay: 'Du seier',
+    letGo: 'slepp',
+    carving: 'rister …',
+    alt: 'Teikning: Du held inne ein tast, og Skald, ein pinne av mørk eik, kjem fram under eit tekstfelt som byrjar med «Hei Kari,». Medan du snakkar, viser pinnen ein raud prikk, tida og lydstolpar. Når du slepp, går ein meissel over stolpane, som blir til runer, og setninga «Kan du sende meg notata frå møtet i går? Eg ser på dei før lunsj.» står i tekstfeltet der markøren var.',
+  },
 
   modelsHeading: 'Talemodellane',
   modelsIntro:
-    'NB-Whisper er Whisper frå OpenAI, trena vidare av Nasjonalbiblioteket på norsk tale. Skald brukar NB-Whisper Large som standard. NB-ASR Bokfink og Nordlyd 1.7B, dei nyaste modellane til Nasjonalbiblioteket, kjem som val, merkte beta.',
+    'NB-Whisper er Whisper frå OpenAI, trena vidare av Nasjonalbiblioteket på norsk tale. Skald brukar NB-Whisper Large som standard. NB-ASR Bokfink og Nordlyd 1.7B, dei nyaste modellane til Nasjonalbiblioteket, kan du velje i staden.',
   modelsCaption: 'Feil per 100 ord på FLEURS, lågare er betre',
   modelColumn: 'Modell',
   errorsColumn: 'Feil per 100 ord',
   madeBy: 'Laga av',
-  defaultInSkald: 'Standard i Skald',
-  betaInSkald: 'Val i Skald, beta',
+  modelBadges: { default: 'Standard', beta: 'Beta', preview: 'Preview' },
   notMeasuredYet: 'Ikkje målt på same måten enno',
   modelsNoteBefore: 'Tala er frå',
   modelsNotePaper: 'artikkelen til Nasjonalbiblioteket om NB-Whisper',
@@ -120,7 +97,7 @@ const nn = {
     ['skald last, skald history', 'Den siste teksten, eller dei fem siste'],
     ['skald fix list|add|remove', 'Rettingar'],
     ['skald vocab list|add|remove|sentence', '«Kenningar», og setninga dei opnar med'],
-    ['skald config get|set', 'Tasten, bokmål eller nynorsk, utsjånaden på overlegget, lydar og meir'],
+    ['skald config get|set', 'Tasten, bokmål eller nynorsk, temaet, lydar og meir'],
     ['skald mic list|use|order', 'Mikrofonane og rekkjefølgja deira'],
     ['skald model list|use', 'Talemodellane, og kva for nokre som er lasta ned'],
     ['skald transcribe <fil.wav>', 'Gjer ei lydfil om til tekst, så agenten kan prøve ei retting'],
@@ -139,6 +116,8 @@ const nn = {
     place: '',
     date: '',
   },
+  noteCarvingAlt: 'Helleristning: ein mann med hammar og meissel høgg ei rune i ein stein.',
+  noteCoffee: 'Spander ein kaffi',
 
   installHeading: 'Installer',
   installNotYet: 'Første versjon er ikkje ute enno. Han kjem snart, og då verkar kommandoane under.',
@@ -178,12 +157,13 @@ type Texts = typeof nn;
 const nb: Texts = {
   title: 'Skald – Du snakker. Skalden skriver.',
   description:
-    'Hold inne en tast, snakk norsk, slipp. Teksten står der markøren er. Talemodeller fra Nasjonalbiblioteket, rett på maskinen din. Gratis og åpen kildekode.',
+    'Norsk diktering som kjører på din egen maskin. Hold inne en tast, snakk, slipp. Teksten står der markøren er. Talemodeller fra Nasjonalbiblioteket. Gratis og åpen kildekode.',
   languageNav: 'Språk',
 
+  kicker: 'Norsk diktering som kjører på din egen maskin',
   tag1: 'Du snakker.',
   tag2: 'Skalden skriver.',
-  sub: 'Hold inne en tast, snakk norsk, slipp. Teksten står der markøren er. Talemodeller fra Nasjonalbiblioteket, rett på maskinen din. Gratis og åpen kildekode.',
+  sub: 'Hold inne en tast, snakk, slipp. Teksten står der markøren er. Gratis og åpen kildekode.',
   scene:
     'Linosnitt: et langskip med råseil og skjold langs ripa på en mørk fjord. Skalden står i stavnen, og stemmen hans stiger opp, blir til nordlys og ender som en rad med runer.',
   skaldFor: (system: string) => `Skald for ${system}`,
@@ -193,83 +173,55 @@ const nb: Texts = {
   sourceOnGitHub: 'Kildekode på GitHub',
 
   pointsHeading: 'Hva Skald gjør',
-  points: [
-    {
-      heading: 'Kan norsk',
-      text: 'Skald skriver med talemodellene til Nasjonalbiblioteket, som er trent på norsk tale fra NRK, Stortinget og lydbøker. Teksten kan stå på bokmål eller nynorsk; du velger selv.',
+  // See nn.points.
+  points: {
+    local: {
+      heading: 'Alt blir på maskinen',
+      text: 'Talemodellen kjører på din egen maskin, og lyden og teksten blir der. Ingenting går til skyen: ingen skytjeneste, ingen sporing. Nettet brukes bare til å laste ned talemodellen og se etter en ny versjon.',
     },
-    {
-      heading: 'Holder tett',
-      text: 'Lyden blir på maskinen din. Skald sender ingenting noe sted: ingen skytjeneste, ingen sporing. Nettet brukes bare til å laste ned talemodellen og se etter en ny versjon.',
+    norwegian: {
+      heading: 'God på norsk',
+      linked: 'Skald skriver med talemodellene til Nasjonalbiblioteket',
+      text: ', trent på norsk tale fra NRK, Stortinget og lydbøker. I Nasjonalbibliotekets måling gjør NB-Whisper Large 6,6 feil per 100 ord på norsk. Whisper large-v3 fra OpenAI gjør 10,4 i samme måling.',
+      seeModels: 'Se målingene',
     },
-    {
-      heading: 'Lærer ordene dine',
-      text: 'Navn og faguttrykk legger du i «Kenningar», så kjenner modellen dem igjen. Skriver den et ord feil på samme måte hver gang, lager du en retting: «Rosen borg» blir «Rosenborg» før teksten settes inn.',
-    },
-  ],
-
-  showcaseHeading: 'Slik virker det',
-  showcaseIntro:
-    'Hold inne tasten, snakk og slipp. Et lite overlegg nederst på skjermen viser hva Skald gjør, og teksten settes inn der markøren er.',
-  takeCaption:
-    'Mens du snakker, viser overlegget tiden og lyden. Når du slipper, går en meisel over opptaket mens talemodellen skriver, og stolpene blir til runer. Teksten står allerede der markøren er når overlegget går.',
-  takeAlt:
-    'Klipp: Over et dokument som begynner med «Hei Kari,» står overlegget, en pinne av mørk eik, nederst på skjermen. Mens du snakker, viser det en rød prikk, tiden, lydstolper og «slipp ⌘». Når tasten er sluppet, går en gul meisel over stolpene, de blir til runer, og setningen «Kan du sende meg notatene fra møtet i går? Jeg ser på dem før lunsj.» står i dokumentet der markøren var.',
-  themesHeading: 'Overleggets utseende',
-  themesIntro:
-    'Utseendet velger du i innstillingene. Usynlig viser ingenting; da forteller lydene og prikkene i menylinjen hva Skald gjør.',
-  themes: [
-    {
-      name: 'Runepinne (standard)',
-      text: 'En runepinne av mørk eik: lydstolpene er hakk etter kniven, og runene skjæres inn bak meiselen.',
-      alt: 'Klipp: overlegget Runepinne, en pinne av mørk eik. Lydstolper og «slipp ⌘» mens du snakker, så en meisel over stolpene, som blir til runer, og «rister …».',
-    },
-    {
-      name: 'Smidd jern',
-      text: 'En hamret jernplate med runde nagler. Gullkanten er to ormer i urnesstil som biter hverandre i halen.',
-      alt: 'Klipp: overlegget Smidd jern, en mørk jernplate med gullkant. Lydstolper og «slipp ⌘» mens du snakker, så en meisel over stolpene, som blir til runer, og «rister …».',
-    },
-    {
-      name: 'Rund',
-      text: 'En kapsel i systemets materiale og skrift, lys eller mørk som systemet. Ingen pynt og ingen runer.',
-      alt: 'Klipp: overlegget Rund, en mørk kapsel. Lydstolper og «slipp ⌘» mens du snakker, så en gul meisel over stolpene og «rister …».',
-    },
-  ],
-  systemHeading: 'Temaet System',
-  systemIntro:
-    'System ser ut som systemet Skald kjører på. Der Skald ikke har et eget utseende for systemet, ser System ut som Rund.',
-  systemLooks: {
-    macos: {
-      name: 'macOS',
-      text: 'En kapsel i Liquid Glass som i macOS 26, med aksentfargen din. På eldre macOS ser System ut som Rund.',
-      alt: 'Klipp: overlegget i temaet System på macOS 26, en kapsel i Liquid Glass. En kveldshimmel over åser skinner uskarpt gjennom glasset. Lydstolper og «slipp ⌘» mens du snakker, så går en meisel i aksentfargen, her blå, over stolpene, og «rister …».',
-    },
-    windows: {
-      name: 'Windows 11',
-      text: 'Et flyout-vindu som i Windows 11, i akryl og med aksentfargen din.',
-      alt: 'Klipp: overlegget i temaet System på Windows 11.',
-    },
-    omarchy: {
-      name: 'Linux med Omarchy',
-      text: 'En boks i det Omarchy-temaet du har nå, med kantene og skriften til terminalene.',
-      alt: 'Klipp: overlegget i temaet System på Omarchy.',
+    systems: {
+      heading: 'Mac, Windows og Linux',
+      text: 'Skald er laget for macOS, Windows og Linux, og kan se ut som resten av maskinen: Liquid Glass på macOS 26, akryl på Windows 11 og temaet ditt på Omarchy.',
     },
   },
-  settingsHeading: 'Innstillingene',
-  settingsCaption:
-    'Fanen Generelt: tasten du holder inne, skriftspråket, lydene, mikrofonene og overleggets utseende.',
-  settingsAlt:
-    'Skjermbilde av vinduet Innstillinger i Skald, mørkt, med fanen Generelt åpen: Høyre ⌘ som tast, bokmål valgt, tre brytere, lydsettene, fire mikrofoner i rekkefølge og fem ruter for overleggets utseende, der Runepinne er valgt.',
+  systemsAlt:
+    'Bilde delt i tre med skrå linjer: Skald nederst på skjermen i macOS, i Windows 11 og i Omarchy, hvert sted i systemets utseende.',
+  systemsCaption:
+    'Temaet System på hvert system: en kapsel i Liquid Glass på macOS 26, et flyout-vindu i akryl på Windows 11 og en boks i temaet ditt på Omarchy.',
+  themesText:
+    'Skald kan se ut som systemet ditt, enten det er macOS, Windows eller Omarchy, eller som et av temaene som følger med. Runepinne og Smidd jern er vikinginspirerte. Det finnes andre også: Rund er helt enkel, og Usynlig viser ingenting.',
+
+  howHeading: 'Slik virker det',
+  howIntro: 'Hold inne en tast, snakk og slipp. Teksten settes inn der markøren er.',
+  howSteps: [
+    { heading: 'Hold inne tasten', text: 'Skald kommer fram nederst på skjermen.' },
+    { heading: 'Snakk', text: 'Du ser tiden og lyden mens du snakker.' },
+    { heading: 'Slipp', text: 'Talemodellen skriver, på din egen maskin.' },
+    { heading: 'Teksten står der', text: 'Den settes inn der markøren er.' },
+  ],
+  howScene: {
+    greeting: 'Hei Kari,',
+    sentence: 'Kan du sende meg notatene fra møtet i går? Jeg ser på dem før lunsj.',
+    youSay: 'Du sier',
+    letGo: 'slipp',
+    carving: 'rister …',
+    alt: 'Tegning: Du holder inne en tast, og Skald, en pinne av mørk eik, kommer fram under et tekstfelt som begynner med «Hei Kari,». Mens du snakker, viser pinnen en rød prikk, tiden og lydstolper. Når du slipper, går en meisel over stolpene, som blir til runer, og setningen «Kan du sende meg notatene fra møtet i går? Jeg ser på dem før lunsj.» står i tekstfeltet der markøren var.',
+  },
 
   modelsHeading: 'Talemodellene',
   modelsIntro:
-    'NB-Whisper er Whisper fra OpenAI, trent videre av Nasjonalbiblioteket på norsk tale. Skald bruker NB-Whisper Large som standard. NB-ASR Bokfink og Nordlyd 1.7B, Nasjonalbibliotekets nyeste modeller, kommer som valg, merket beta.',
+    'NB-Whisper er Whisper fra OpenAI, trent videre av Nasjonalbiblioteket på norsk tale. Skald bruker NB-Whisper Large som standard. NB-ASR Bokfink og Nordlyd 1.7B, Nasjonalbibliotekets nyeste modeller, kan du velge i stedet.',
   modelsCaption: 'Feil per 100 ord på FLEURS, lavere er bedre',
   modelColumn: 'Modell',
   errorsColumn: 'Feil per 100 ord',
   madeBy: 'Laget av',
-  defaultInSkald: 'Standard i Skald',
-  betaInSkald: 'Valg i Skald, beta',
+  modelBadges: { default: 'Standard', beta: 'Beta', preview: 'Preview' },
   notMeasuredYet: 'Ikke målt på samme måte ennå',
   modelsNoteBefore: 'Tallene er fra',
   modelsNotePaper: 'Nasjonalbibliotekets artikkel om NB-Whisper',
@@ -293,7 +245,7 @@ const nb: Texts = {
     ['skald last, skald history', 'Den siste teksten, eller de fem siste'],
     ['skald fix list|add|remove', 'Rettinger'],
     ['skald vocab list|add|remove|sentence', '«Kenningar», og setningen de åpner med'],
-    ['skald config get|set', 'Tasten, bokmål eller nynorsk, utseendet på overlegget, lyder og mer'],
+    ['skald config get|set', 'Tasten, bokmål eller nynorsk, temaet, lyder og mer'],
     ['skald mic list|use|order', 'Mikrofonene og rekkefølgen deres'],
     ['skald model list|use', 'Talemodellene, og hvilke som er lastet ned'],
     ['skald transcribe <fil.wav>', 'Gjør en lydfil om til tekst, så agenten kan prøve en retting'],
@@ -310,6 +262,8 @@ const nb: Texts = {
     place: '',
     date: '',
   },
+  noteCarvingAlt: 'Helleristning: en mann med hammer og meisel hugger en rune i en stein.',
+  noteCoffee: 'Spander en kaffi',
 
   installHeading: 'Installer',
   installNotYet: 'Første versjon er ikke ute ennå. Den kommer snart, og da virker kommandoene under.',
@@ -345,5 +299,11 @@ const nb: Texts = {
 };
 
 const texts: Record<Lang, Texts> = { nn, nb };
+
+/**
+ * Thomas's page on Buy Me a Coffee, `https://buymeacoffee.com/<name>`, the same in both languages. While it is
+ * empty, «Frå Thomas» has no link to it.
+ */
+export const buyMeACoffeeUrl = '';
 
 export const t = (lang: Lang): Texts => texts[lang];

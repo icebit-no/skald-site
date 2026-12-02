@@ -1,0 +1,31 @@
+// The clips the picture of the three systems shows (src/clips.ts, src/media/).
+import assert from 'node:assert/strict';
+import { readdirSync, statSync } from 'node:fs';
+import { test } from 'node:test';
+import { clipFiles } from './clips.ts';
+
+const dir = new URL('./media/', import.meta.url);
+const files = Object.fromEntries(readdirSync(dir).map((name) => [name, name]));
+
+test('System on macOS has its clip in both languages, and the picture it was recorded over is there', () => {
+  for (const lang of ['nn', 'nb']) {
+    const found = clipFiles(files, 'system-macos', lang);
+    assert.deepEqual(found, { avif: `system-macos-${lang}.avif`, webp: `system-macos-${lang}.webp`, still: `system-macos-${lang}-still.webp` });
+  }
+  assert.ok(files['macos-dusk.webp'], 'macos-dusk.webp');
+});
+
+test('a clip without its still is not there, and one clip can serve both languages', () => {
+  assert.equal(clipFiles({ 'system-windows-nn.webp': 'a' }, 'system-windows', 'nn'), undefined, 'no still');
+  const shared = { 'system-omarchy.webp': 'w', 'system-omarchy-still.webp': 's' };
+  assert.deepEqual(clipFiles(shared, 'system-omarchy', 'nb'), { avif: undefined, webp: 'w', still: 's' });
+});
+
+test('every file in src/media is used by the page and is small', () => {
+  const used = /^(system-macos-(nn|nb)(-still)?\.(avif|webp)|macos-dusk\.webp)$/;
+  for (const name of Object.keys(files)) {
+    assert.match(name, used, `${name} is not a file the page shows`);
+    const size = statSync(new URL(name, dir)).size;
+    assert.ok(size < 600_000, `${name} is ${Math.round(size / 1000)} kB`);
+  }
+});

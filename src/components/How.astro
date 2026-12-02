@@ -1,0 +1,86 @@
+---
+// «Slik verkar det»: one take, drawn and running on the clock, in the middle of the page with no frame around it,
+// and its four steps in a row under it, each standing out while the take is at it. When reduced motion is asked
+// for, the four steps stand as a series of stills in place of the moving scene (src/styles/how.css).
+import Scene from './Scene.astro';
+import { toRunes } from '../runes';
+import type { Lang } from '../i18n/languages';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const text = t(lang);
+const stills = ['hold', 'speak', 'release', 'done'] as const;
+---
+
+<section class="section" id="slik" aria-labelledby="how-heading">
+  <div class="wrap">
+    <div class="intro">
+      <span class="runes" aria-hidden="true">{toRunes(text.howHeading)}</span>
+      <h2 class="section-heading" id="how-heading">{text.howHeading}</h2>
+      <p class="lead">{text.howIntro}</p>
+    </div>
+
+    <div class="stage">
+      <Scene lang={lang} mode="loop" alt={text.howScene.alt} />
+    </div>
+    <ol class="how-steps" data-mode="loop">
+      {
+        text.howSteps.map((step) => (
+          <li class="t">
+            <strong class="t">{step.heading}</strong>
+            <span>{step.text}</span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <ol class="how-frames">
+      {
+        text.howSteps.map((step, i) => (
+          <li>
+            <Scene lang={lang} mode={stills[i]} />
+            <p>
+              <b>{i + 1}</b>
+              <strong>{step.heading}</strong>
+              <span>{step.text}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .intro {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .stage {
+    display: grid;
+    justify-items: center;
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .stage :global(.how-scene) {
+    max-width: 46rem;
+  }
+
+  .how-steps {
+    max-width: 62rem;
+    margin: clamp(2rem, 5vw, 3.5rem) auto 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 860px) {
+    .how-steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

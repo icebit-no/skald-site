@@ -1,29 +1,53 @@
 ---
+// Skald's three selling points: everything stays on the machine, good at Norwegian, and Mac, Windows and Linux.
+// The point about Norwegian opens with the sentence that links to the National Library's AI lab and ends with a
+// link to the measurements. Under the points, in the same section, stand the picture of the three systems and the
+// line about the themes.
+import Systems from './Systems.astro';
+import Themes from './Themes.astro';
 import { toRunes } from '../runes';
 import type { Lang } from '../i18n/languages';
 import { t } from '../i18n/ui';
+import { nationalLibraryAiLabUrl } from '../models';
 
 interface Props {
   lang: Lang;
 }
 
-const text = t(Astro.props.lang);
+const { lang } = Astro.props;
+const text = t(lang);
+const { local, norwegian, systems } = text.points;
 ---
 
 <section class="section" id="kan-norsk" aria-labelledby="points-heading">
   <div class="wrap">
     <h2 class="visually-hidden" id="points-heading">{text.pointsHeading}</h2>
     <ul class="points">
-      {
-        text.points.map((point) => (
-          <li>
-            <span class="runes" aria-hidden="true">{toRunes(point.heading)}</span>
-            <h3>{point.heading}</h3>
-            <p>{point.text}</p>
-          </li>
-        ))
-      }
+      <li>
+        <span class="runes" aria-hidden="true">{toRunes(local.heading)}</span>
+        <h3>{local.heading}</h3>
+        <p>{local.text}</p>
+      </li>
+      <li>
+        <span class="runes" aria-hidden="true">{toRunes(norwegian.heading)}</span>
+        <h3>{norwegian.heading}</h3>
+        <p>
+          <a href={nationalLibraryAiLabUrl}>{norwegian.linked}</a>{norwegian.text}{' '}
+          <a class="more" href="#modell">{norwegian.seeModels}</a>
+        </p>
+      </li>
+      <li>
+        <span class="runes" aria-hidden="true">{toRunes(systems.heading)}</span>
+        <h3>{systems.heading}</h3>
+        <p>{systems.text}</p>
+      </li>
     </ul>
+
+    <figure class="systems">
+      <Systems lang={lang} />
+      <figcaption>{text.systemsCaption}</figcaption>
+    </figure>
+    <Themes lang={lang} />
   </div>
 </section>
 
@@ -43,6 +67,25 @@ const text = t(Astro.props.lang);
 
   p {
     margin-top: 0.7rem;
+    color: var(--ash);
+  }
+
+  .more {
+    white-space: nowrap;
+  }
+
+  .more::after {
+    content: ' ↓';
+  }
+
+  .systems {
+    margin: clamp(2.5rem, 6vw, 4rem) 0 0;
+  }
+
+  figcaption {
+    max-width: 44rem;
+    margin-top: 1rem;
+    font-size: 1rem;
     color: var(--ash);
   }
 

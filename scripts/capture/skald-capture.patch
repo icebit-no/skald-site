@@ -113,30 +113,3 @@ index fe15a84..d8356b4 100644
          let main_thread = MainThreadMarker::new()?;
          let screen = NSScreen::mainScreen(main_thread)?;
          let number = screen
-diff --git a/crates/skald-settings/src/ui/mod.rs b/crates/skald-settings/src/ui/mod.rs
-index f89d3fa..74f7366 100644
---- a/crates/skald-settings/src/ui/mod.rs
-+++ b/crates/skald-settings/src/ui/mod.rs
-@@ -128,7 +128,13 @@ impl SettingsWindow {
-             }
-         }
-         // Centred on the screen and no larger than what it leaves visible.
--        let bounds = Bounds::centered(None, size(px(WINDOW_SIZE.0), px(WINDOW_SIZE.1)), cx);
-+        // Capture copy only: open on the display named here.
-+        let display = std::env::var("SKALD_CAPTURE_DISPLAY")
-+            .ok()
-+            .and_then(|id| id.parse().ok())
-+            .and_then(|id| cx.find_display(gpui_kit::DisplayId::new(id)))
-+            .map(|display| display.id());
-+        let bounds = Bounds::centered(display, size(px(WINDOW_SIZE.0), px(WINDOW_SIZE.1)), cx);
-         let options = WindowOptions {
-             titlebar: Some(TitlebarOptions {
-                 title: Some(window_title(model.config.language).into()),
-@@ -137,6 +143,7 @@ impl SettingsWindow {
-             // The name a Wayland compositor knows Skald's windows by, as in a Hyprland window rule.
-             app_id: Some(skald_ui::APP_ID.into()),
-             window_bounds: Some(WindowBounds::Windowed(bounds)),
-+            display_id: display,
-             window_min_size: Some(size(
-                 px(MIN_SIZE.0).min(bounds.size.width),
-                 px(MIN_SIZE.1).min(bounds.size.height),

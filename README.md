@@ -50,9 +50,11 @@ with the `.ts` extension.
 | Every text a visitor reads | `src/i18n/ui.ts`: `nn`, and `nb` with the same keys (a test checks both) |
 | The models and their error rates | `src/models.ts`, from Skald's `docs/research.md`, Models |
 | The hero | `src/components/Hero.astro`, `src/styles/hero.css`, `src/scripts/hero.js` |
-| The sections | `src/components/`: `Points`, `Showcase`, `Models`, `Agents`, `Note`, `Install`, `Saga`, `Footer` |
-| «Slik verkar det»: Skald at work | `src/components/Showcase.astro` and `Clip.astro`; the clips in `src/media/`, named in `src/showcase.ts`; how they were made in `scripts/capture/` |
-| Thomas's note, «Frå Thomas» | `note` in `src/i18n/ui.ts`, `src/components/Note.astro`; not built while it is empty |
+| The sections, in the page's order | `src/components/`: `How`, `Points`, `Models`, `Agents`, `Note`, `Install`, `Saga`, `Footer` |
+| «Slik verkar det»: one take, drawn | `src/components/How.astro` and `Scene.astro`, `src/styles/how.css`; its words are `howSteps` and `howScene` in `src/i18n/ui.ts` |
+| The three points | `src/components/Points.astro`; `points` in `src/i18n/ui.ts` |
+| The picture of the three systems and the line about the themes | `src/components/Systems.astro`, `Clip.astro` and `Themes.astro`; the macOS clip in `src/media/`, found by `src/clips.ts`; how it was made in `scripts/capture/` |
+| Thomas's note, «Frå Thomas» | `note` and `buyMeACoffeeUrl` in `src/i18n/ui.ts`, `src/components/Note.astro` and `Carving.astro`; not built while the note is empty |
 | The download button and the install commands | `src/downloads.ts`: the release they follow, its file for each system, the packages and whether each is there yet; the fixtures in `src/fixtures/` |
 | Fonts | `src/fonts/`: Eczar, Alegreya Sans, Noto Sans Runic and IBM Plex Mono as WOFF2 (Latin, and the Runic block), each with its `OFL-*.txt` |
 | Icons | `public/icon-*.png`, copied from Skald's `assets/icon` |
@@ -78,30 +80,66 @@ its style object rather than writing them into the markup (the build checks this
 markup, so the print is in place when the page is first drawn. The runes follow the page's language:
 ᛏᚢ᛫ᛋᚾᛅᚴᚴᛅᚱ᛫ᛋᚴᛅᛚᛏᛁᚾ᛫ᛋᚴᚱᛁᚢ on `/`, ᛏᚢ᛫ᛋᚾᛅᚴᚴᛁᚱ᛫ᛋᚴᛅᛚᛏᛁᚾ᛫ᛋᚴᚱᛁᚢᛁᚱ on `/nb`, and the last two words on a narrow screen.
 
-When the hero is wider than 760 px, the copy sits in the print's dark left half; narrower, it stands under the print,
-and at 390 px the download button is in the first screen.
+The copy is the wordmark, a line in gold that says plainly what Skald is («Norsk diktering som køyrer på di eiga
+maskin»), the tagline as the heading, and the download button with its explanation right below. When the hero is
+wider than 760 px, the copy sits in the print's dark left half; narrower, it stands under the print, and at 390 px
+the download button is in the first screen.
 
-## Skald at work
+## «Slik verkar det»
 
-«Slik verkar det», after the three points, shows a take from holding the key to the text being inserted, the
-overlay's themes (Runepinne, Smidd jern, Rund), the theme System on each system there is a clip of, and the settings
-window. Each clip is three files in `src/media/`: an animated AVIF, an animated WebP for browsers without animated
-AVIF, and a still WebP; a `<picture>` picks the still when reduced motion is asked for, so it needs no script and
-nothing in the content security policy beyond `img-src 'self'`. Each language has its own clips, since the overlay's
-hint and words follow the language (`slepp ⌘`, `slipp ⌘`).
+Right under the hero, one take is drawn in HTML and CSS: a text field, Skald's pill as the rune stick, and the key
+that is held. It runs on the clock, 10 seconds a round: the key goes down, the pill comes up, the bars follow the
+voice, the key is let go, the chisel goes over the bars and leaves runes, and the sentence stands in the field. The
+four steps stand in a row under it, each lit while the take is at it. `src/styles/how.css` holds the drawing and
+its one timeline; there is no script and no clip, so the section weighs nothing and needs nothing in the content
+security policy.
 
-The clips are Skald's own overlay and settings window, from Skald's `skald-overlay` and `skald-settings` examples,
-recorded on a Mac over a backdrop window so nothing else on the screen is in them (`scripts/capture/`). The backdrop
-is a plain colour, except under System on macOS: its Liquid Glass shows what is behind it, so it stands over a dusk
-sky with two ridges that `backdrop.py` draws, the same in both languages and nothing taken from a screen. The
-document card above the pill in the first clip is drawn in afterwards (`compose.py`), to show where the text lands.
-To make them again, in a copy of Skald (never Skald's own checkout):
+The pill is drawn after Skald's theme Runepinne (Skald's `docs/design.md`, Overlay) and is not the app's own
+rendering. Its hint and «rister …» are the app's words in the page's language, and the key follows the visitor's
+system as the download button does: ⌘ on a Mac, Ctrl on Windows and Linux (`data-system` on `<html>`).
+
+With reduced motion asked for, the moving scene gives way to four stills, one for each step, with its text under
+it.
+
+## The three points
+
+Under «Slik verkar det» stand Skald's three selling points: everything stays on the machine, good at Norwegian, and
+Mac, Windows and Linux. The point about Norwegian opens with a sentence that links to the National Library's AI
+lab, https://ai.nb.no/, and quotes two numbers from the National Library's paper, NB-Whisper Large and OpenAI's
+Whisper large-v3; a test checks that they are the numbers in `src/models.ts`. It claims nothing about dictation
+nobody measured the same way, such as the systems' own.
+
+## The three systems
+
+Under the points, one picture is split by slanted lines into macOS, Windows 11 and Omarchy, each pane a slice of
+that desktop with Skald's pill in the look the theme System has there. Each pane carries the system's name and
+nothing else.
+
+- **macOS** is Skald's own pill: a clip of System on macOS 26, a capsule of Liquid Glass (D-93), in dark mode
+  with macOS's default blue, over the picture it was recorded on. The clip is three files for each language in
+  `src/media/`: an animated AVIF, an animated WebP for browsers without animated AVIF, and a still WebP; a
+  `<picture>` picks the still when reduced motion is asked for.
+- **Windows 11 and Omarchy are drawings**, in CSS, after the descriptions in Skald's `docs/design.md`, Overlay:
+  the Windows 11 flyout in acrylic with 8 px corners, a hairline stroke, Fluent's red dot, the key as a key cap and
+  the bars in the accent colour (D-92), and the Omarchy box with a 2 px border in the theme's accent over the
+  theme's background at 92 % (D-87). The desktops around all three pills are drawings too. They are to be replaced
+  by real captures: a clip recorded on each system, 944 × 200 px with the pill centred, saved as
+  `system-windows-nn.avif`, `system-windows-nn.webp` and `system-windows-nn-still.webp` (and `-nb`, or without the
+  language when it is the same in both; `system-omarchy-…` for Omarchy), and shown in its pane through `Clip.astro`
+  as the macOS clip is. Until then, a change to D-87 or D-92 in Skald is a change to the drawing here.
+
+Under the picture, three small drawings of the pill (Runepinne, System, Rund) stand beside a sentence that says
+Skald can look like the system or like one of the themes it comes with, and names Skald's five themes.
+
+The macOS clip is recorded from Skald's `skald-overlay` capture example on a Mac, over a backdrop window so nothing
+else on the screen is in it (`scripts/capture/`). Liquid Glass shows what is behind it, so the backdrop is a dusk
+sky with two ridges that `backdrop.py` draws, the same in both languages and nothing taken from a screen; the page
+draws the same picture around the clip. To make the clip again, in a copy of Skald (never Skald's own checkout):
 
 ```sh
-# In the copy of Skald: the capture example, and the pill and the settings window on a chosen display.
+# In the copy of Skald: the capture example, with the pill on a chosen display.
 git apply /path/to/skald-site/scripts/capture/skald-capture.patch
 cargo build --release -p skald-overlay --example capture
-cargo build --release -p skald-settings --example settings
 
 # In skald-site, with DISPLAY_ID, BACKDROP, DEVICE and CROP set for the Mac (take.sh says how):
 SKALD_TARGET=/path/to/skald-copy/target scripts/capture/takes.sh /tmp/skald-takes
@@ -109,17 +147,7 @@ python3 -I scripts/capture/compose.py /tmp/skald-takes
 scripts/capture/encode.sh /tmp/skald-takes   # into src/media/
 ```
 
-`compose.py` and `encode.sh` take the names of the clips to make after the folder (`main`, `runepinne`,
-`smidd-jern`, `rund`, `system`, and `settings` for `encode.sh`), so one clip can be made again alone; `take.sh`
-records a single take, and `takes.sh` shows its arguments for each.
-
-System's look on other systems: `src/showcase.ts` lists macOS, Windows 11 and Omarchy, which Skald's main branch draws
-(D-87, D-92, D-93), and the page shows each one whose clip is in `src/media/`. On macOS 26 System is a capsule of Liquid
-Glass that carves in the user's accent colour; the clip shows it in dark mode with macOS's default blue, and before
-macOS 26 System draws as Rund. A clip of Windows or Omarchy has to be recorded on that system: save it as
-`system-windows-nn.avif`, `system-windows-nn.webp` and `system-windows-nn-still.webp` (and `-nb`, or without the
-language when it is the same in both; `system-omarchy-…` for Omarchy), 944 × 200 px with the pill centred, and the card
-appears with its texts from `systemLooks` in `src/i18n/ui.ts`.
+`take.sh` records a single take, and `takes.sh` shows its arguments.
 
 ## Thomas's note
 
@@ -127,6 +155,14 @@ appears with its texts from `systemLooks` in `src/i18n/ui.ts`.
 AI and is open source. Its text is `note` in `src/i18n/ui.ts`, in nynorsk and bokmål: plain paragraphs, his name,
 a place and the date. While it has no paragraphs the section is not built; a test fails when only one language has
 it, or a signature has no note.
+
+Beside the note, and under it on a narrow screen, stands a figure in the style of a rock carving
+(`src/components/Carving.astro`): a man with a hammer and a chisel cutting the icon's rune into a stone, to say that
+a person wrote the note. It is drawn as the wordmark is, in strokes of one width that meet end on the centre line.
+
+Under the signature is a plain link, «Spander ein kaffi», to Thomas's page on Buy Me a Coffee: no widget, no script,
+nothing loaded from there. It is shown once `buyMeACoffeeUrl` in `src/i18n/ui.ts` holds the page's address; while
+that is empty there is no link, and a test refuses an address that is not a page of its own on buymeacoffee.com.
 
 ## The download button and the install commands
 

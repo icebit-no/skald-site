@@ -12,7 +12,6 @@ const text = t(Astro.props.lang);
 // Measured models by their number, fewest errors first; a model not measured the same way follows without a bar.
 const measured = models.filter((m) => m.fleurs !== undefined).sort((a, b) => a.fleurs! - b.fleurs!);
 const unmeasured = models.filter((m) => m.fleurs === undefined);
-const badge = { default: text.defaultInSkald, beta: text.betaInSkald };
 const barWidth = (value: number) => `${((value / scaleMax) * 100).toFixed(2)}%`;
 ---
 
@@ -40,7 +39,7 @@ const barWidth = (value: number) => `${((value / scaleMax) * 100).toFixed(2)}%`;
                   <span class="visually-hidden">{text.madeBy} </span>
                   {model.maker}
                 </span>
-                {model.inSkald && <span class="badge">{badge[model.inSkald]}</span>}
+                {model.inSkald && <span class="badge">{text.modelBadges[model.inSkald]}</span>}
               </th>
               {model.fleurs !== undefined ? (
                 <td>
