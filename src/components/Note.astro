@@ -14,6 +14,9 @@ interface Props {
 
 const text = t(Astro.props.lang);
 const { paragraphs, name, date, lang: noteLang } = text.note;
+// The note is marked with the language Thomas wrote it in where the page is in the other; the link under it is the
+// page's own text.
+const writtenIn = noteLang === Astro.props.lang ? undefined : noteLang;
 ---
 
 {
@@ -23,9 +26,9 @@ const { paragraphs, name, date, lang: noteLang } = text.note;
         <span class="runes" aria-hidden="true">{toRunes(text.noteHeading)}</span>
         <h2 class="section-heading" id="note-heading">{text.noteHeading}</h2>
         <div class="sheet">
-          <div class="letter" lang={noteLang === Astro.props.lang ? undefined : noteLang}>
-            {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-            <p class="signature">
+          <div class="letter">
+            {paragraphs.map((paragraph) => <p lang={writtenIn}>{paragraph}</p>)}
+            <p class="signature" lang={writtenIn}>
               <span class="name">{name}</span>
               <span class="where">
                 <time datetime={date}>{formatDate(new Date(`${date}T12:00:00Z`))}</time>
