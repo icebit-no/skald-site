@@ -13,8 +13,8 @@ export interface Model {
   maker: 'Nasjonalbiblioteket' | 'OpenAI';
   /** Word errors per 100 words on FLEURS, from the paper; absent until the model is measured the same way. */
   fleurs?: number;
-  /** The model's place among Skald's choices, said in its badge; Bokfink and Nordlyd carry their maker's own words. */
-  inSkald?: 'default' | 'beta' | 'preview';
+  /** The model's place among Skald's choices, said in its badge: the default, or a beta as Skald's settings mark it. */
+  inSkald?: 'default' | 'beta';
 }
 
 export const models: Model[] = [
@@ -25,7 +25,7 @@ export const models: Model[] = [
   { name: 'NB-Whisper Base', url: 'https://huggingface.co/NbAiLab/nb-whisper-base', maker: 'Nasjonalbiblioteket', fleurs: 11.5 },
   { name: 'Whisper small', url: 'https://huggingface.co/openai/whisper-small', maker: 'OpenAI', fleurs: 29.6 },
   { name: 'NB-ASR Bokfink', url: 'https://huggingface.co/NbAiLab/nb-asr-qwen06b-bokfink02-beta', maker: 'Nasjonalbiblioteket', inSkald: 'beta' },
-  { name: 'Nordlyd 1.7B', url: 'https://huggingface.co/NbAiLab/nordlyd-asr-qwen17B-dec26preview', maker: 'Nasjonalbiblioteket', inSkald: 'preview' },
+  { name: 'Nordlyd 1.7B', url: 'https://huggingface.co/NbAiLab/nordlyd-asr-qwen17B-dec26preview', maker: 'Nasjonalbiblioteket', inSkald: 'beta' },
 ];
 
 /** The value a full bar stands for: the largest number, rounded up to a whole ten. */
