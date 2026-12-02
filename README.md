@@ -18,6 +18,10 @@ npm run dev       # http://localhost:4321
 npm test          # the rune table and the two languages' texts, with Node's own test runner (src/**/*.test.ts)
 npm run build     # dist/, then scripts/check-dist.mjs
 npm run preview   # the built site
+
+npm ci --prefix deploy   # Wrangler, from its own lock file in deploy/
+npm run check:pages      # serves dist/ as Cloudflare Pages does and checks each kind of address and its headers
+npm run preview:pages    # the built site as Pages serves it, with public/_headers: http://localhost:8788
 ```
 
 The build reads Skald's releases from GitHub for «Sagaen» and the download button (`src/releases.ts`), so it needs
@@ -28,9 +32,13 @@ asks GitHub nothing: `SKALD_RELEASES_FILE=src/fixtures/releases-stable.json npm 
 will be once a release is out, and `src/fixtures/releases-prerelease.json` as it is with only a pre-release.
 
 `npm run build` fails when a page lacks its other language, when a page has an inline script, style element or style
-attribute (nginx's content security policy allows neither), when it loads anything from another host, when an
-internal link leads to a page or a fragment (`#macos`) that is not built, or when a script writes a style attribute
-into markup. The scripts set Astro's telemetry off (`ASTRO_TELEMETRY_DISABLED=1`).
+attribute (the content security policy in `public/_headers` allows neither), when it loads anything from another
+host, when an internal link leads to a page or a fragment (`#macos`) that is not built, or when a script writes a
+style attribute into markup. It also fails when `_headers` lacks the policy, one of the other headers or the cache
+rules, or has a line Pages would not read, and when `dist/` is laid out so that Pages would serve it differently: a
+page as `name/index.html` (served at `/name/`), no top-level `404.html` (Pages would answer every unknown address with
+the front page), or a `_worker.js` or `functions/`. The scripts set Astro's telemetry off
+(`ASTRO_TELEMETRY_DISABLED=1`), and Wrangler's (`WRANGLER_SEND_METRICS=false`).
 
 The tests need no package: Node 22.18 and later run TypeScript files as they are, which is why the tests import
 with the `.ts` extension.
@@ -123,7 +131,7 @@ them. Once a release is out that is not a pre-release, the button is a link to t
 (`Skald-X.Y.Z.zip`, `skald-X.Y.Z-windows-x86_64.zip`, `skald-X.Y.Z-linux-x86_64.tar.gz`, as Skald's
 `packaging/RELEASING.md` names them), «Last ned versjon X.Y.Z», the install cards offer the same file, and the
 notice goes. The release is the highest version that is not a pre-release, so a fix on an older line does not take
-its place. The site shows a new release once it is built again.
+its place. The site shows a new release once it is built again, which the daily deploy does.
 
 The commands are the packages Skald's plan names: the shared tap `icebit-no/homebrew-tap` and bucket
 `icebit-no/scoop-bucket` (D-14), winget, and the AUR package `skald-bin`. A package that is not there yet is listed
@@ -144,53 +152,118 @@ No analytics, no cookies, nothing loaded from another host: the page asks nothin
 
 ## CI
 
-`.github/workflows/build.yaml` runs on every pull request and push to `main`, on GitHub's own runners: one job runs
-`npm test` and `npm run build` with its checks, once with the release fixture and once with Skald's releases as they
-are; the other builds the image, starts it the way svalbard does (unprivileged, read-only, no capabilities) and asks
-its nginx for each page from inside the container.
-`release.yaml` builds and pushes the image when a release is published.
+`.github/workflows/build.yaml` runs on every pull request and push to `main`, once a day and by hand, on GitHub's own
+runners. The job **site** runs `npm test` and `npm run build` with its checks, once with the release fixture and once
+with Skald's releases as they are (with the run's `GITHUB_TOKEN`, so GitHub's limit is no concern). Then it installs
+Wrangler from `deploy/` and runs `npm run check:pages`: `wrangler pages dev` serves `dist/` with Pages' own routing
+and `_headers`, and the script asks it for `/`, `/nb`, `/nb/`, `/nb.html`, an unknown address, a stylesheet and a clip
+under `/_astro/`, and the icons, and checks each answer's status and headers. A pull request stops there: it never
+deploys and never sees a secret.
 
 ## Deploy
 
-Publishing a GitHub release (a tag such as `v1.0.0`, not a pre-release) runs `.github/workflows/release.yaml`, which
-builds the image for `linux/amd64` and pushes `ghcr.io/icebit-no/skald-site:<tag>` with the run's `GITHUB_TOKEN`.
-The image reads Skald's releases while it builds, so a new Skald release shows in «Sagaen» once a new release of
-this site is published.
+The site is static files on Cloudflare Pages, in the project `skald-site`, uploaded from GitHub Actions (Direct
+Upload). Cloudflare never builds the site or runs this repository's code; it serves what the workflow uploads.
 
-The container is nginx (`nginx.conf`) on `127.0.0.1:3107`, run as an unprivileged user on a read-only file system.
-nginx sets the security headers (a content security policy with `'self'` only), `Cache-Control` (immutable for
-`/_astro/*`, `no-cache, no-transform` for the rest, so Cloudflare does not rewrite the pages) and gzip. It logs no
-requests; Caddy's log for the host has them.
+### How a deploy runs
 
-### First deploy (Thomas)
+On a push to `main`, once a day at 04:23 UTC (so «Sagaen» and the download button pick up a new Skald release) and by
+hand (`gh workflow run build.yaml -R icebit-no/skald-site --ref main`), the job **site** builds and checks the site
+as above and hands `dist/` on as an artifact. The job **deploy** then runs in the GitHub environment
+`cloudflare-pages`, which admits only `main` and holds the token. It takes only `deploy/` from the repository,
+installs Wrangler from its lock file without install scripts, and runs
+`wrangler pages deploy dist --project-name=skald-site --branch=main`. Wrangler uploads the files Pages does not have
+yet, and the new deployment is live at once at https://skald-site.pages.dev and https://skald.icebit.app.
 
-The site runs on svalbard like solveig.icebit.app's site, with a Caddy site of its own:
+Each run makes a new deployment, even when nothing changed; a Direct Upload is not one of the free plan's 500 builds a
+month, which count only Cloudflare's own Git builds. An older deployment can be put back from the project's
+Deployments in Cloudflare's dashboard (Rollback), as long as Pages keeps it: 30 days, or longer while it is among the
+project's 100 most recent. GitHub turns a scheduled workflow off after 60 days without activity in the repository;
+`gh workflow enable build.yaml -R icebit-no/skald-site` turns it on again.
 
-1. In [icebit-no/infra](https://github.com/icebit-no/infra), add `hosts/svalbard/apps/skald-site.nix` after
-   `solveig-site.nix`: name `skald-site`, repo `icebit-no/skald-site`, image `ghcr.io/icebit-no/skald-site`,
-   `initialTag = "v1.0.0"`, and the same `podman run` flags (`--network=host`, `--read-only`, `--tmpfs=/tmp`,
-   `--cap-drop=all`, `--security-opt=no-new-privileges`). Add a Caddy site for `skald.icebit.app` as in
-   `icebit-app.nix` (`tls` with `dns cloudflare`, `log`, `encode zstd gzip`) that does
-   `reverse_proxy 127.0.0.1:3107`; nginx sets the headers, so the site needs no `header` block. Import the file in
-   `flake.nix` beside the other apps.
-2. In Cloudflare's `icebit.app` zone, add `skald` pointing at svalbard, proxied like the other app hosts (only
-   Cloudflare reaches svalbard's ports 80 and 443). The zone is already in the "Edit zone DNS" token Caddy uses for
-   DNS-01.
-3. Publish release `v1.0.0` here. The release workflow creates the package `skald-site` in ghcr, private like the
-   other sites' images; check that svalbard's registry login can read it.
-4. Merge the infra pull request. Comin applies it and app-sync starts the site on the release.
-5. Check: `curl -sI https://skald.icebit.app/` and `curl -sI https://skald.icebit.app/nb` answer 200 with the
-   content security policy.
+Wrangler is in `deploy/` with its own lock file, not in the site's `package.json`: the workflow uses two of its
+commands (`pages deploy` and `pages dev`), and it pulls in 133 packages, workerd, Miniflare, esbuild and sharp among
+them, which the site's `npm ci` does not need. Dependabot keeps it up to date with the rest.
 
-To check the image locally:
+### What Pages serves
 
-```sh
-docker build --secret id=github_token,env=GITHUB_TOKEN -t skald-site .   # the secret is optional
-docker run --rm --network host --read-only --tmpfs /tmp --cap-drop=all skald-site   # then curl 127.0.0.1:3107
-```
+`public/_headers` gives every response the content security policy (`'self'` only), HSTS, `nosniff`,
+`X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a `Permissions-Policy` that turns off what the site does not
+use, and `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy: same-origin`. It takes off Pages' own
+`Access-Control-Allow-Origin: *`. `Cache-Control` is `public, max-age=31536000, immutable` for `/_astro/*`, whose
+names carry a hash, and `no-cache, no-transform` for the rest: pages are asked again each time, with an ETag, and
+`no-transform` keeps Cloudflare's e-mail obfuscation from adding a script the policy would refuse. The 404 page gets
+every header but Cache-Control, which Pages always sets to `no-store` for a 404. The project's own addresses on
+`pages.dev` are sent with `X-Robots-Tag: noindex`, and every page names https://skald.icebit.app in its canonical link.
+
+Pages serves `index.html` at `/` and `nb.html` at `/nb`, and sends `/nb/`, `/nb.html` and `/index.html` with a 308 to
+the address without the slash or the extension, so the site needs no `_redirects`. An address with no file gets
+`404.html` with a 404. Pages compresses with gzip or Brotli itself.
+
+### Setup
+
+Done once, by hand, on 2026-12-02; kept here as the record of how it was set up.
+
+1. A Cloudflare API token, a custom token with one permission, Account → Cloudflare Pages → Edit, for the one
+   account: no zone, no other account.
+2. The token in 1Password: account `my.1password.com`, vault `icebit`, tag `skald`, title
+   «Skald - Cloudflare Pages token», with the text fields `config key` = `CLOUDFLARE_API_TOKEN` and `used in` =
+   `icebit-no/skald-site environment cloudflare-pages`.
+3. The Pages project `skald-site`, made with Cloudflare's API as a Direct Upload project (no Git source) with the
+   production branch `main`; it answers at https://skald-site.pages.dev. A Direct Upload project cannot be switched
+   to Cloudflare's Git integration later. The equivalent call, with the token and the account ID in the environment:
+
+   ```sh
+   curl -fsS -X POST "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects" \
+     -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
+     --data '{"name": "skald-site", "production_branch": "main"}'
+   ```
+
+   `wrangler pages project create skald-site --production-branch main` does the same from a person's terminal. Run
+   by an AI agent, Wrangler makes a Worker instead unless it is given `--force`, and in CI `wrangler pages deploy`
+   does not create a missing project.
+4. The GitHub environment `cloudflare-pages`, which admits only the branch `main`:
+
+   ```sh
+   gh api -X PUT repos/icebit-no/skald-site/environments/cloudflare-pages --input - <<'EOF'
+   {"deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+   EOF
+   gh api -X POST repos/icebit-no/skald-site/environments/cloudflare-pages/deployment-branch-policies \
+     -f name=main -f type=branch
+   ```
+
+5. The token as the environment's secret, straight from 1Password and never printed, and the account ID as its
+   variable. Neither is a repository secret, so a job that does not name the environment gets nothing:
+
+   ```sh
+   OP_ACCOUNT=my.1password.com op read "op://icebit/Skald - Cloudflare Pages token/credential" \
+     | gh secret set CLOUDFLARE_API_TOKEN --env cloudflare-pages -R icebit-no/skald-site
+   gh variable set CLOUDFLARE_ACCOUNT_ID --env cloudflare-pages -R icebit-no/skald-site --body "<account ID>"
+   ```
+
+What is left after the first deploy (Thomas):
+
+6. Add the custom domain: Workers & Pages → `skald-site` → Custom domains → Set up a custom domain →
+   `skald.icebit.app`. The zone `icebit.app` is in the same account, so Cloudflare makes the proxied CNAME record
+   `skald` → `skald-site.pages.dev` itself. Do not make the record by hand first: until the domain is added to the
+   project, Cloudflare answers it with a 522. (There was no `skald` record and no CAA record on
+   2026-12-02.)
+7. Check that the zone does not rewrite the pages: Email Address Obfuscation (Security → Settings) and Rocket Loader
+   (Speed → Optimization → Content) off for the zone, or a Configuration Rule for the hostname `skald.icebit.app` that
+   turns both off. `no-transform` already keeps e-mail obfuscation off every page but the 404 page. Leave Web
+   Analytics off for the project: it adds a script from another host.
+8. Check the site:
+
+   ```sh
+   curl -sI https://skald.icebit.app/ https://skald.icebit.app/nb   # 200, with content-security-policy
+   curl -sI https://skald.icebit.app/nb/                            # 308 to /nb
+   curl -s -o /dev/null -w '%{http_code}\n' https://skald.icebit.app/finst-ikkje   # 404
+   curl -s https://skald.icebit.app/ | grep -c 'cdn-cgi\|cloudflareinsights'     # 0: nothing added
+   curl -sI -H 'Accept-Encoding: br, gzip' https://skald.icebit.app/ | grep -i content-encoding   # br or gzip
+   ```
 
 ## Credits
 
-The structure, the language script, the build check, `nginx.conf` and the workflows follow
+The structure, the language script, the build check and the security headers follow
 [solveig-site](https://github.com/icebit-no/solveig-site) (MIT). The fonts are under the SIL Open Font License; their
 licences are in `src/fonts/`. The icon is Skald's, from its `assets/icon`.

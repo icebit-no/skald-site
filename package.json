@@ -11,6 +11,8 @@
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build && node scripts/check-dist.mjs",
     "test": "node --test \"src/**/*.test.ts\"",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
+    "preview:pages": "WRANGLER_SEND_METRICS=false deploy/node_modules/.bin/wrangler pages dev dist",
+    "check:pages": "node scripts/check-pages.mjs",
     "astro": "ASTRO_TELEMETRY_DISABLED=1 astro"
   },
   "dependencies": {

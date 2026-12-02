@@ -1,0 +1,9 @@
+{
+  "name": "skald-site-deploy",
+  "private": true,
+  "description": "Wrangler, kept apart from the site's own dependencies: the deploy job uploads dist/ with it, and scripts/check-pages.mjs serves dist/ with it as Cloudflare Pages would.",
+  "license": "MIT",
+  "dependencies": {
+    "wrangler": "4.169.1"
+  }
+}

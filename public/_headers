@@ -1,0 +1,30 @@
+# The headers Cloudflare Pages sends with every file it serves, the 404 page among them. Rules apply in file order,
+# and a header that two rules set is joined with a comma, so a narrower rule takes a header off (!) before it sets
+# it again (https://developers.cloudflare.com/pages/configuration/headers/). scripts/check-dist.mjs checks this file.
+
+# Every response. The site runs only its own files and asks nothing of any host once it is loaded. Pages are asked
+# again each time, and no-transform keeps Cloudflare from rewriting them: its e-mail obfuscation would add a script
+# the policy refuses. Pages' own Access-Control-Allow-Origin: * is taken off; nothing here is meant for other sites.
+/*
+  ! Access-Control-Allow-Origin
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Cache-Control: no-cache, no-transform
+
+# Built assets, the clips among them, carry a hash in their names.
+/_astro/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# The project's own addresses on pages.dev are copies of skald.icebit.app; search engines keep to the original.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
