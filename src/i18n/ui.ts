@@ -3,9 +3,9 @@ import type { Lang } from './languages';
 // Every text a visitor reads, in nynorsk and in bokmål with the same keys. The hero's words are Skald's
 // docs/design.md, section Site, as the hero sketch has them in both languages.
 
-// Thomas's own note, as he wrote it in nynorsk on 2026-12-02: both pages show it in his words, the bokmål page too,
-// marked as nynorsk. Plain paragraphs, one string each, signed with his name and the date (YYYY-MM-DD). The section
-// is not shown while `paragraphs` is empty.
+// Thomas's own note, as he wrote it in nynorsk: both pages show it in his words, the bokmål page too, marked as
+// nynorsk, and in his words it says «AI». Plain paragraphs, one string each, and his signature under them. The
+// section is not shown while `paragraphs` is empty.
 const thomasNote = {
   lang: 'nn' as Lang,
   paragraphs: [
@@ -14,8 +14,7 @@ const thomasNote = {
     'Skald er laga 100% med AI (Claude Code). Talemodellane er utvikla av Nasjonalbiblioteket AI Lab.',
     'Skald er gratis og blir verande gratis. Men eg seier aldri nei til ein kopp kaffi 😉☕️',
   ],
-  name: 'Thomas Seljen Tvedt',
-  date: '2026-12-02',
+  signature: 'Helsing Thomas',
 };
 const nn = {
   title: 'Skald – Du snakkar. Skalden skriv.',
@@ -121,7 +120,7 @@ const nn = {
     ['skald mcp', 'Dei same kommandoane som MCP-verktøy'],
   ],
 
-  noteHeading: 'Frå Thomas',
+  noteHeading: 'Om Skald',
   note: thomasNote,
   noteCarvingAlt: 'Helleristning: ein mann med hammar og meissel høgg ei rune i ein stein.',
   noteCoffee: 'Spander ein kaffi',
@@ -141,7 +140,6 @@ const nn = {
   orBuild: 'Eller bygg Skald frå kjeldekoden.',
 
   sagaHeading: 'Sagaen',
-  sagaIntro: 'Det som er nytt i kvar versjon.',
   sagaNone: 'Ingen versjonar enno. Den første kjem snart.',
   sagaAllOnGitHub: 'Versjonane på GitHub',
   sagaPrerelease: 'Førehandsversjon',
@@ -261,7 +259,7 @@ const nb: Texts = {
     ['skald mcp', 'De samme kommandoene som MCP-verktøy'],
   ],
 
-  noteHeading: 'Fra Thomas',
+  noteHeading: 'Om Skald',
   note: thomasNote,
   noteCarvingAlt: 'Helleristning: en mann med hammer og meisel hugger en rune i en stein.',
   noteCoffee: 'Spander en kaffi',
@@ -281,7 +279,6 @@ const nb: Texts = {
   orBuild: 'Eller bygg Skald fra kildekoden.',
 
   sagaHeading: 'Sagaen',
-  sagaIntro: 'Det som er nytt i hver versjon.',
   sagaNone: 'Ingen versjoner ennå. Den første kommer snart.',
   sagaAllOnGitHub: 'Versjonene på GitHub',
   sagaPrerelease: 'Forhåndsversjon',
@@ -303,7 +300,7 @@ const texts: Record<Lang, Texts> = { nn, nb };
 
 /**
  * Thomas's page on Buy Me a Coffee, `https://buymeacoffee.com/<name>`, the same in both languages. While it is
- * empty, «Frå Thomas» has no link to it.
+ * empty, «Om Skald» has no link to it.
  */
 export const buyMeACoffeeUrl = 'https://buymeacoffee.com/thomastvedt';
 
