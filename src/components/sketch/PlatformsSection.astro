@@ -1,0 +1,40 @@
+---
+// The picture of the three systems as a section of its own, with a heading above it and its caption under it. A
+// line about the overlay's other looks can follow the caption in the slot.
+import Platforms from './Platforms.astro';
+import { toRunes } from '../../runes';
+import { platformPicture as text } from '../../sketch/texts';
+
+interface Props {
+  bleed?: boolean;
+}
+
+const { bleed = false } = Astro.props;
+---
+
+<section class="section" id="system" aria-labelledby="platforms-heading">
+  <div class="wrap">
+    <span class="runes" aria-hidden="true">{toRunes(text.heading)}</span>
+    <h2 class="section-heading" id="platforms-heading">{text.heading}</h2>
+  </div>
+  <div class:list={['picture', { wrap: !bleed }]}>
+    <Platforms bleed={bleed} />
+  </div>
+  <div class="wrap">
+    <p class="caption">{text.caption}</p>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .picture {
+    margin-top: 2rem;
+  }
+
+  .caption {
+    max-width: 44rem;
+    margin-top: 1rem;
+    font-size: 1rem;
+    color: var(--ash);
+  }
+</style>

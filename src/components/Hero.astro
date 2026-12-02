@@ -6,13 +6,17 @@ import { languageNames, languages, pageUrl, type Lang } from '../i18n/languages'
 import { t } from '../i18n/ui';
 import { currentRelease, systems } from '../downloads';
 import { releases } from '../releases';
+import type { HeroCopy } from '../sketch/texts';
 
 interface Props {
   lang: Lang;
+  /** Another text than the front page's, for a sketch page. */
+  copy?: HeroCopy;
 }
 
 const { lang } = Astro.props;
 const text = t(lang);
+const copy: HeroCopy = Astro.props.copy ?? { heading: [text.tag1, text.tag2], sub: text.sub };
 // The button follows the releases: until one is out that is not a pre-release, it leads to the system's install
 // commands and says the first version is coming; then it is that release's file for the system, or the release's
 // page where the release has no file for it. The other systems are named under it, each linking to its commands.
@@ -61,8 +65,10 @@ const button = (id: (typeof systems)[number]['id']) => {
 
     <div class="copy">
       <Wordmark class="wm" />
-      <h1 class="tag" id="tagline"><span class="l">{text.tag1}</span> <span class="l">{text.tag2}</span></h1>
-      <p class="sub">{text.sub}</p>
+      {copy.kicker && <p class="kicker">{copy.kicker}</p>}
+      <h1 class="tag" id="tagline">{copy.heading.map((line) => <><span class="l">{line}</span>{' '}</>)}</h1>
+      {copy.motto && <p class="motto">{copy.motto}</p>}
+      <p class="sub">{copy.sub}</p>
       <div class="cta">
         {
           systems.map((system) => (
@@ -75,6 +81,7 @@ const button = (id: (typeof systems)[number]['id']) => {
           {systems.map((system) => <a href={`#${system.id}`} data-system={system.id}>{system.name}</a>)}
           <a href="https://github.com/icebit-no/skald">{text.sourceOnGitHub}</a>
         </p>
+        {copy.facts && <ul class="facts">{copy.facts.map((fact) => <li>{fact}</li>)}</ul>}
       </div>
     </div>
   </section>

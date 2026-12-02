@@ -1,0 +1,54 @@
+---
+// «Slik verkar det», drawn and running on the clock: the scene in the middle of the page with no frame around it,
+// and the four steps in a row under it, each standing out while the take is at it.
+import Scene from './Scene.astro';
+import Steps from './Steps.astro';
+import Frames from './Frames.astro';
+import { toRunes } from '../../runes';
+import { how } from '../../sketch/texts';
+---
+
+<section class="section" id="slik" aria-labelledby="how-heading">
+  <div class="wrap">
+    <div class="intro">
+      <span class="runes" aria-hidden="true">{toRunes(how.heading)}</span>
+      <h2 class="section-heading" id="how-heading">{how.heading}</h2>
+      <p class="lead">{how.lead}</p>
+    </div>
+    <div class="stage">
+      <Scene mode="loop" alt={how.sceneAlt} />
+    </div>
+    <Steps mode="loop" class="row" />
+    <Frames />
+  </div>
+</section>
+
+<style>
+  .intro {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .stage {
+    display: grid;
+    justify-items: center;
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .stage :global(.how-scene) {
+    max-width: 46rem;
+  }
+
+  :global(.how-steps.row) {
+    max-width: 62rem;
+    margin: clamp(2rem, 5vw, 3.5rem) auto 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 860px) {
+    :global(.how-steps.row) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,185 @@
+---
+// The sketches' index: one card for each whole-page sketch, with a line about what it tries and which version of
+// each part it carries.
+import '../../styles/sketch.css';
+import Base from '../../layouts/Base.astro';
+import Wordmark from '../../components/Wordmark.astro';
+import { variants } from '../../sketch/variants';
+
+const parts = [
+  ['hero', 'Heroteksten'],
+  ['how', '«Slik verkar det»'],
+  ['points', '«God på norsk»'],
+  ['platforms', 'Systembiletet'],
+  ['themes', 'Utsjånadene'],
+  ['badges', 'Merka på modellane'],
+] as const;
+---
+
+<Base lang="nn" path="/skisse" title="Skisser – Skald" description="Skisser av framsida til Skald." noindex hasLanguages={false}>
+  <div class="wrap index">
+    <Wordmark class="mark" />
+    <h1>Skisser av framsida</h1>
+    <p class="lead">
+      Tre heile sider å velje mellom, laga 2. desember 2026. Fargane, skriftene, langskipet og ordmerket er som før. Det
+      som er nytt, er innhaldet, rekkjefølgja og «Slik verkar det». Kvar side har sin versjon av herotekst, «Slik
+      verkar det», punktet om norsk og merka på modellane, så delane kan veljast kvar for seg. <a href="/">Sida slik
+      ho er i dag</a> ligg urørt.
+    </p>
+
+    <ul class="cards">
+      {
+        variants.map((variant) => (
+          <li>
+            <h2>
+              <a href={`/skisse/${variant.id}`}>
+                <span>Skisse {variant.id.toUpperCase()}</span> {variant.name}
+              </a>
+            </h2>
+            <p>{variant.note}</p>
+            <ol class="order">{variant.order.map((section) => <li>{section}</li>)}</ol>
+            <dl>
+              {parts.map(([key, name]) => (
+                <>
+                  <dt>{name}</dt>
+                  <dd>{variant[key]}</dd>
+                </>
+              ))}
+            </dl>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2 class="rest">Likt i alle tre</h2>
+    <ul class="notes">
+      <li>
+        Punktet om norsk nemner berre det Nasjonalbiblioteket har målt: NB-Whisper Large mot Whisper large-v3 frå OpenAI
+        på FLEURS. Diktering som er innebygd i macOS eller Windows, er ikkje målt, og er ikkje nemnd.
+      </li>
+      <li>
+        I systembiletet er overlegget på macOS eit ekte opptak. Overlegga på Windows 11 og Omarchy, og skrivebordet
+        rundt alle tre, er teikna etter design.md og merkte «stand-in».
+      </li>
+      <li>Lista over alle utsjånadene og skjermbiletet av innstillingane er borte.</li>
+      <li>«Frå Thomas» er plasshaldarar. Lenkja «Spander ein kaffi» er ei vanleg lenkje, med adressa som plasshaldar.</li>
+      <li>
+        Med redusert rørsle (Systeminnstillingar, Tilgjenge, Skjerm, Reduser rørsle) viser dei teikna versjonane fire
+        stillbilete, og klippa eit stillbilete.
+      </li>
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .index {
+    padding-block: clamp(3rem, 8vw, 5rem);
+  }
+
+  .index :global(.mark) {
+    display: block;
+    width: 9rem;
+    height: auto;
+    fill: none;
+    stroke: var(--bone);
+    stroke-width: 11;
+  }
+
+  h1 {
+    margin-top: 1.5rem;
+    font: 650 clamp(2rem, 1.4rem + 2.6vw, 3rem)/1.08 var(--display);
+  }
+
+  .lead {
+    max-width: 46rem;
+  }
+
+  .cards {
+    display: grid;
+    gap: 1.5rem;
+    margin: 3rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cards > li {
+    padding: 1.5rem;
+    border: 1px solid var(--seam);
+    border-radius: 8px;
+    background: var(--hearth);
+  }
+
+  h2 {
+    font: 650 1.6rem/1.15 var(--display);
+  }
+
+  h2 span {
+    display: block;
+    font: 500 0.78rem/1.6 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .cards p {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    color: var(--ash);
+  }
+
+  .order {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    font: 500 0.78rem/1.5 var(--mono);
+    color: var(--bone);
+  }
+
+  .order li:not(:last-child)::after {
+    content: '→';
+    padding-inline: 0.5em;
+    color: var(--gold);
+  }
+
+  dl {
+    display: grid;
+    gap: 0.15rem;
+    margin: 1.25rem 0 0;
+    font-size: 1rem;
+  }
+
+  dt {
+    margin-top: 0.6rem;
+    font: 500 0.78rem/1.4 var(--mono);
+    letter-spacing: 0.04em;
+    color: var(--gold);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--bone);
+  }
+
+  .rest {
+    margin-top: 3.5rem;
+  }
+
+  .notes {
+    display: grid;
+    gap: 0.6rem;
+    max-width: 46rem;
+    margin: 1rem 0 0;
+    padding-left: 1.2rem;
+    font-size: 1rem;
+    color: var(--ash);
+  }
+
+  @media (min-width: 900px) {
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

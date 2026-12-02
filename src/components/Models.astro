@@ -6,13 +6,19 @@ import { models, nationalLibraryUrl, paperUrl, scaleMax } from '../models';
 
 interface Props {
   lang: Lang;
+  /** Another introduction than the front page's, for a sketch page. */
+  intro?: string;
+  /** Other badges than the front page's, by the model's name, for a sketch page. */
+  badges?: Record<string, string>;
 }
 
 const text = t(Astro.props.lang);
+const { intro = text.modelsIntro, badges } = Astro.props;
 // Measured models by their number, fewest errors first; a model not measured the same way follows without a bar.
 const measured = models.filter((m) => m.fleurs !== undefined).sort((a, b) => a.fleurs! - b.fleurs!);
 const unmeasured = models.filter((m) => m.fleurs === undefined);
-const badge = { default: text.defaultInSkald, beta: text.betaInSkald };
+const inSkald = { default: text.defaultInSkald, beta: text.betaInSkald };
+const badgeOf = (model: (typeof models)[number]) => (badges ? badges[model.name] : model.inSkald && inSkald[model.inSkald]);
 const barWidth = (value: number) => `${((value / scaleMax) * 100).toFixed(2)}%`;
 ---
 
@@ -20,7 +26,7 @@ const barWidth = (value: number) => `${((value / scaleMax) * 100).toFixed(2)}%`;
   <div class="wrap">
     <span class="runes" aria-hidden="true">{toRunes(text.modelsHeading)}</span>
     <h2 class="section-heading" id="models-heading">{text.modelsHeading}</h2>
-    <p class="lead">{text.modelsIntro}</p>
+    <p class="lead">{intro}</p>
 
     <table class="models">
       <caption>{text.modelsCaption}</caption>
@@ -40,7 +46,7 @@ const barWidth = (value: number) => `${((value / scaleMax) * 100).toFixed(2)}%`;
                   <span class="visually-hidden">{text.madeBy} </span>
                   {model.maker}
                 </span>
-                {model.inSkald && <span class="badge">{badge[model.inSkald]}</span>}
+                {badgeOf(model) && <span class="badge">{badgeOf(model)}</span>}
               </th>
               {model.fleurs !== undefined ? (
                 <td>

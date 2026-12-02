@@ -1,0 +1,96 @@
+---
+// «Frå Thomas» as the sketch shows it: blocks where Thomas's own note will stand, marked as his to write, the
+// signature's place, and under them a plain link to Buy Me a Coffee. The note itself is `note` in src/i18n/ui.ts
+// and src/components/Note.astro; nothing here is its text.
+import { toRunes } from '../../runes';
+import { note as text } from '../../sketch/texts';
+
+const paragraphs = [5, 4, 3];
+---
+
+<section class="section" id="thomas" aria-labelledby="note-heading">
+  <div class="wrap">
+    <span class="runes" aria-hidden="true">{toRunes(text.heading)}</span>
+    <h2 class="section-heading" id="note-heading">{text.heading}</h2>
+    <div class="letter">
+      {
+        paragraphs.map((lines) => (
+          <div class="block">
+            <span class="mark">{text.placeholder}</span>
+            {Array.from({ length: lines }).map(() => <i />)}
+          </div>
+        ))
+      }
+      <div class="block signature">
+        <span class="mark">{text.signature}</span>
+        <i></i>
+        <i></i>
+      </div>
+      <p class="coffee">
+        <a href={text.coffeeUrl}>{text.coffee}</a>
+        <span class="mark">{text.coffeeNote}</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .letter {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 38rem;
+    margin-top: 1.5rem;
+  }
+
+  .block {
+    position: relative;
+    display: grid;
+    gap: 0.7rem;
+    padding: 1.1rem 1rem 1rem;
+    border: 1px dashed var(--seam);
+    border-radius: 6px;
+  }
+
+  .block i {
+    height: 0.75rem;
+    border-radius: 2px;
+    background: var(--iron);
+  }
+
+  .block i:last-child {
+    width: 62%;
+  }
+
+  .signature {
+    width: 14rem;
+    margin-top: 0.75rem;
+  }
+
+  .signature i:first-of-type {
+    width: 70%;
+    height: 1rem;
+  }
+
+  .mark {
+    font: 500 0.72rem/1.4 var(--mono);
+    letter-spacing: 0.04em;
+    color: var(--ochre-hi);
+  }
+
+  .block .mark {
+    position: absolute;
+    top: 0;
+    left: 0.75rem;
+    translate: 0 -55%;
+    padding-inline: 0.4rem;
+    background: var(--soot);
+  }
+
+  .coffee {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    align-items: baseline;
+    margin-top: 0.75rem;
+  }
+</style>

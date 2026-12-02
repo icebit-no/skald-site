@@ -1,0 +1,60 @@
+---
+// «Slik verkar det» as a drawing: a text field, the overlay as a rune stick, and the key that is held. `mode` says
+// what the scene shows: the whole take on the clock (`loop`), the take driven by the page's scroll (`scroll`), or a
+// still of one of its four steps. The drawing and its motion are in src/styles/how.css.
+import '../../styles/how.css';
+import { toRunes } from '../../runes';
+import { how } from '../../sketch/texts';
+
+interface Props {
+  mode: 'loop' | 'scroll' | 'hold' | 'speak' | 'release' | 'done';
+  /** Read out in place of the drawing; left out where the steps beside the scene already say it. */
+  alt?: string;
+}
+
+const { mode, alt } = Astro.props;
+const bars = Array.from({ length: 32 });
+const seconds = ['0:00', '0:01', '0:02', '0:03', '0:04'];
+---
+
+<div class="how-scene" data-mode={mode} role={alt ? 'img' : undefined} aria-label={alt} aria-hidden={alt ? undefined : 'true'}>
+  <div class="how-desk">
+    <div class="how-field">
+      <div>{how.greeting}</div>
+      <div>
+        <span class="how-caret how-caret-before t"></span><span class="how-landing"
+          ><span class="how-landed t">{how.sentence}</span><span class="how-caret how-caret-after t"></span></span
+        >
+      </div>
+    </div>
+
+    <div class="how-pill t">
+      <div class="how-stick">
+        <svg class="how-notch" viewBox="0 0 9 30" aria-hidden="true" focusable="false">
+          <path d="M1 1 V29 M8 1 V29 M1 1 L8 8 L1 15 L8 22 L1 29"></path>
+        </svg>
+        <span class="how-rec t">
+          <i class="how-dot"></i>
+          <span class="how-time">{seconds.map((second) => <b class="t">{second}</b>)}</span>
+        </span>
+        <span class="how-track">
+          <span class="how-bars t">{bars.map(() => <i />)}</span>
+          <span class="how-runes t">{toRunes(how.sentence)}</span>
+          <i class="how-chisel t"></i>
+        </span>
+        <span class="how-hint">
+          <span class="how-hint-rec t">slepp <span class="for-mac">⌘</span><span class="for-pc">Ctrl</span></span>
+          <span class="how-hint-carve t">rister …</span>
+        </span>
+        <svg class="how-notch" viewBox="0 0 9 30" aria-hidden="true" focusable="false">
+          <path d="M1 1 V29 M8 1 V29 M8 1 L1 8 L8 15 L1 22 L8 29"></path>
+        </svg>
+      </div>
+    </div>
+
+    <div class="how-keyrow">
+      <span class="how-key t"><span class="for-mac">⌘</span><span class="for-pc">Ctrl</span></span>
+      <span class="how-said t"><small>{how.youSay}</small><q>{how.sentence}</q></span>
+    </div>
+  </div>
+</div>

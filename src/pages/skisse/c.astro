@@ -1,0 +1,32 @@
+---
+// Sketch C, «Punkta først»: the front page's order, with the real overlay on the page's own ground in «Slik verkar
+// det».
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Models from '../../components/Models.astro';
+import Agents from '../../components/Agents.astro';
+import Install from '../../components/Install.astro';
+import Saga from '../../components/Saga.astro';
+import SketchMark from '../../components/sketch/SketchMark.astro';
+import HowClip from '../../components/sketch/HowClip.astro';
+import SellingPoints from '../../components/sketch/SellingPoints.astro';
+import PlatformsSection from '../../components/sketch/PlatformsSection.astro';
+import ThemeHint from '../../components/sketch/ThemeHint.astro';
+import NotePlaceholder from '../../components/sketch/NotePlaceholder.astro';
+import { heroCopies, modelBadges, modelsIntro, sellingPoints } from '../../sketch/texts';
+---
+
+<Base lang="nn" path="/skisse/c" title="Skisse C – Skald" description="Skisse C av framsida til Skald." noindex hasLanguages={false}>
+  <SketchMark current="c" />
+  <Hero lang="nn" copy={heroCopies.action} />
+  <SellingPoints points={sellingPoints.pointer} />
+  <HowClip>
+    <ThemeHint pictures />
+  </HowClip>
+  <PlatformsSection />
+  <Models lang="nn" intro={modelsIntro} badges={modelBadges.spelledOut} />
+  <Agents lang="nn" />
+  <NotePlaceholder />
+  <Install lang="nn" />
+  <Saga lang="nn" />
+</Base>

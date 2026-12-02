@@ -121,6 +121,17 @@ macOS 26 System draws as Rund. A clip of Windows or Omarchy has to be recorded o
 language when it is the same in both; `system-omarchy-…` for Omarchy), 944 × 200 px with the pill centred, and the card
 appears with its texts from `systemLooks` in `src/i18n/ui.ts`.
 
+## Sketches
+
+The pages under `/skisse` (`src/pages/skisse/`, `src/components/sketch/`, `src/sketch/`) are sketches of a new front
+page, in nynorsk only and marked `noindex`: `/skisse` lists them, and `/skisse/a`, `/skisse/b` and `/skisse/c` are
+three whole pages. The build's language check leaves them out. They are on the branch
+`thomastvedt/landing-sketches` only and are not merged: `main` deploys to the public site.
+
+The drawn «Slik verkar det» is `src/components/sketch/Scene.astro` with `src/styles/how.css`. The clip in sketch C
+is a stand-in, the take in `src/media/` with its backdrop turned to the page's ground colour:
+`python3 -I scripts/sketch/retint.py <work dir>` makes it again.
+
 ## Thomas's note
 
 «Frå Thomas», before the install commands, is Thomas's own note: why he made Skald, and that all of it was made with

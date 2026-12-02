@@ -1,0 +1,22 @@
+---
+// The mark in the corner of a sketch page: which sketch this is, and the way to the others.
+import '../../styles/sketch.css';
+import { variants, type VariantId } from '../../sketch/variants';
+
+interface Props {
+  current: VariantId;
+}
+
+const { current } = Astro.props;
+---
+
+<nav class="sketch-mark" aria-label="Skisser">
+  <a href="/skisse">Skisser</a>
+  {
+    variants.map((variant) => (
+      <a href={`/skisse/${variant.id}`} aria-current={variant.id === current ? 'page' : undefined}>
+        {variant.id.toUpperCase()}
+      </a>
+    ))
+  }
+</nav>

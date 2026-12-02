@@ -1,0 +1,69 @@
+---
+// Skald's three selling points: everything stays on the machine, good at Norwegian, and Mac, Windows and Linux.
+// What follows the points in the same section, such as the picture of the three systems, goes in the slot.
+import { toRunes } from '../../runes';
+import { nationalLibraryAiLabUrl, type SellingPoint } from '../../sketch/texts';
+
+interface Props {
+  points: SellingPoint[];
+}
+
+const { points } = Astro.props;
+---
+
+<section class="section" id="kvifor" aria-labelledby="points-heading">
+  <div class="wrap">
+    <h2 class="visually-hidden" id="points-heading">Kva Skald gjer</h2>
+    <ul class="points">
+      {
+        points.map((point) => (
+          <li>
+            <span class="runes" aria-hidden="true">{toRunes(point.heading)}</span>
+            <h3>{point.heading}</h3>
+            <p>
+              {point.linked && <a href={nationalLibraryAiLabUrl}>{point.linked}</a>}
+              {point.text}{' '}
+              {point.seeModels && <a class="more" href="#modell">{point.seeModels}</a>}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .points {
+    display: grid;
+    gap: 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  h3 {
+    font: 650 clamp(1.5rem, 1.25rem + 1vw, 1.9rem)/1.1 var(--display);
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    margin-top: 0.7rem;
+    color: var(--ash);
+  }
+
+  .more {
+    white-space: nowrap;
+  }
+
+  .more::after {
+    content: ' ↓';
+  }
+
+  @media (min-width: 860px) {
+    .points {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3rem;
+    }
+  }
+</style>

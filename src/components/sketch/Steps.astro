@@ -1,0 +1,24 @@
+---
+// The four steps of a take beside the drawn scene. In the modes `loop` and `scroll` the step the take is at stands
+// out, in time with the scene (src/styles/how.css).
+import '../../styles/how.css';
+import { how } from '../../sketch/texts';
+
+interface Props {
+  mode?: 'loop' | 'scroll';
+  class?: string;
+}
+
+const { mode, class: className } = Astro.props;
+---
+
+<ol class:list={['how-steps', className]} data-mode={mode}>
+  {
+    how.steps.map((step) => (
+      <li class="t">
+        <strong class="t">{step.heading}</strong>
+        <span>{step.text}</span>
+      </li>
+    ))
+  }
+</ol>

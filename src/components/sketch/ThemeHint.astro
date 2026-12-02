@@ -1,0 +1,153 @@
+---
+// A small hint that the overlay's look can be chosen: one sentence, and with `pictures` three small drawings of the
+// overlay halfway through carving, as the settings window's tiles show the themes: the rune stick, System and Rund.
+import { toRunes } from '../../runes';
+import { themeHint as text } from '../../sketch/texts';
+
+interface Props {
+  pictures?: boolean;
+}
+
+const { pictures = false } = Astro.props;
+const looks = ['runepinne', 'system', 'rund'] as const;
+const bars = Array.from({ length: 9 });
+---
+
+<div class="theme-hint">
+  {
+    pictures && (
+      <ul aria-hidden="true">
+        {looks.map((look) => (
+          <li>
+            <span class:list={['mini', look]}>
+              {look === 'runepinne' ? <span class="cut">{toRunes('skalden skriv')}</span> : <span class="cut">{bars.slice(0, 6).map(() => <i />)}</span>}
+              <i class="chisel" />
+              <span class="ahead">{bars.map(() => <i />)}</span>
+            </span>
+            <span class="name">{text.looks[look]}</span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <p>{text.text}</p>
+</div>
+
+<style>
+  .theme-hint {
+    display: grid;
+    gap: 1rem 2.5rem;
+    align-items: center;
+    max-width: 62rem;
+    margin-top: 2.5rem;
+    font-size: 1rem;
+    color: var(--ash);
+  }
+
+  ul {
+    display: flex;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    gap: 0.4rem;
+    justify-items: center;
+  }
+
+  .name {
+    font: 500 0.72rem/1.2 var(--mono);
+    color: var(--ash);
+  }
+
+  .mini {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    width: 6.2rem;
+    height: 1.5rem;
+    padding-inline: 0.5rem;
+    overflow: hidden;
+  }
+
+  .cut,
+  .ahead {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 100%;
+  }
+
+  .mini i {
+    flex: none;
+    width: 2px;
+    height: 36%;
+    border-radius: 1px;
+    background: currentcolor;
+  }
+
+  .mini i:nth-child(3n + 1) { height: 58%; }
+  .mini i:nth-child(4n + 2) { height: 22%; }
+
+  .mini .chisel {
+    height: 80%;
+  }
+
+  .runepinne {
+    background: linear-gradient(#5a4330, #3b2a1b 70%, #2b1e13);
+    clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+    color: #ecd9a6;
+  }
+
+  .runepinne .cut {
+    font: 400 0.8rem/1 var(--rune);
+    white-space: nowrap;
+  }
+
+  .runepinne .chisel {
+    background: var(--gold-hi);
+  }
+
+  .system {
+    border: 1px solid rgb(255 255 255 / 0.28);
+    border-radius: 999px;
+    background: linear-gradient(rgb(122 95 90 / 0.55), rgb(35 42 59 / 0.75));
+    color: rgb(235 235 245 / 0.45);
+  }
+
+  .system .cut,
+  .system .chisel {
+    color: #3b93ff;
+    background-color: #3b93ff;
+  }
+
+  .system .cut {
+    background: none;
+  }
+
+  .rund {
+    border: 1px solid #34343a;
+    border-radius: 999px;
+    background: #1d1d20;
+    color: rgb(235 235 245 / 0.4);
+  }
+
+  .rund .cut,
+  .rund .chisel {
+    color: var(--gold-hi);
+    background-color: var(--gold-hi);
+  }
+
+  .rund .cut {
+    background: none;
+  }
+
+  @media (min-width: 700px) {
+    .theme-hint:has(ul) {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+  }
+</style>

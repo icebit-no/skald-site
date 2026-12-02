@@ -1,0 +1,77 @@
+---
+// «Slik verkar det» with Skald's real overlay: the take over the page's own ground colour, its edges fading into
+// the page, with no frame and no backdrop of its own. The clip here is the sketch's stand-in for such a take
+// (scripts/sketch/retint.py). The still shows when reduced motion is asked for.
+import Steps from './Steps.astro';
+import { toRunes } from '../../runes';
+import { how } from '../../sketch/texts';
+import clip from '../../media/sketch/take-soot-nn.avif?url';
+import still from '../../media/sketch/take-soot-nn-still.webp?url';
+---
+
+<section class="section" id="slik" aria-labelledby="how-heading">
+  <div class="wrap columns">
+    <div class="words">
+      <span class="runes" aria-hidden="true">{toRunes(how.heading)}</span>
+      <h2 class="section-heading" id="how-heading">{how.heading}</h2>
+      <p class="lead">{how.lead}</p>
+      <Steps class="column" />
+    </div>
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset={still} type="image/webp" />
+      <img class="take" src={clip} width="496" height="208" alt={how.clipAlt} loading="lazy" decoding="async" />
+    </picture>
+  </div>
+  <div class="wrap">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+  }
+
+  :global(.how-steps.column) {
+    margin-top: 1.75rem;
+  }
+
+  /* The clip's ground is the page's; the fade takes its last edge away. */
+  .take {
+    display: block;
+    width: 100%;
+    max-width: 620px;
+    height: auto;
+    margin-inline: auto;
+    mask-image:
+      linear-gradient(to right, transparent, #000 5%, #000 95%, transparent),
+      linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+    mask-composite: intersect;
+  }
+
+  /* On a narrow screen the clip comes between the introduction and the steps. */
+  @media (max-width: 859px) {
+    .words {
+      display: contents;
+    }
+
+    picture {
+      order: 1;
+    }
+
+    :global(.how-steps.column) {
+      order: 2;
+      margin-top: 0;
+    }
+  }
+
+  @media (min-width: 860px) {
+    .columns {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 3rem;
+    }
+  }
+</style>

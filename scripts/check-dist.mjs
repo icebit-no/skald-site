@@ -61,7 +61,10 @@ for (const page of pages) {
     }
   }
 
-  if (page !== '/404.html') {
+  // The sketch pages under /skisse are in nynorsk only and are not for search engines.
+  const isSketch = page === '/skisse.html' || page.startsWith('/skisse/');
+  if (isSketch && !/<meta name="robots" content="noindex"/.test(text)) problem(page, 'is a sketch page without noindex');
+  if (page !== '/404.html' && !isSketch) {
     for (const lang of ['nn', 'nb', 'x-default']) {
       if (!text.includes(`hreflang="${lang}"`)) problem(page, `no <link rel="alternate" hreflang="${lang}">`);
     }

@@ -71,6 +71,36 @@
   display: inline-block;
 }
 
+/* A plain line that says what Skald is, between the wordmark and the heading. */
+.kicker {
+  font: 700 clamp(1.05rem, 5cqw, 1.3rem)/1.25 var(--body);
+  color: var(--gold-hi);
+}
+
+/* The tagline where it follows a heading that is not the tagline. */
+.motto {
+  font: 600 clamp(1.2rem, 5.6cqw, 1.5rem)/1.2 var(--display);
+  color: var(--gold-hi);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.3rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.96rem;
+  color: var(--bone);
+}
+
+.facts li::before {
+  content: '᛫';
+  margin-right: 0.45em;
+  font-family: var(--rune);
+  color: var(--gold);
+}
+
 .sub {
   font-size: 1rem;
   line-height: 1.45;
@@ -232,6 +262,18 @@
 
   .tag .l {
     display: block;
+  }
+
+  .kicker {
+    font-size: clamp(1.05rem, 1.75cqw, 1.6rem);
+  }
+
+  .motto {
+    font-size: clamp(1.2rem, 2.1cqw, 1.9rem);
+  }
+
+  .facts {
+    font-size: clamp(0.86rem, 1.2cqw, 1rem);
   }
 
   .sub {

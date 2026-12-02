@@ -1,0 +1,125 @@
+---
+// «Slik verkar det», drawn and driven by the scroll: the section is pinned while the reader scrolls through one
+// take, with CSS animation-timeline and no script. Where the browser has no scroll-driven animations, and when
+// reduced motion is asked for, the four steps stand as a series of stills.
+import Scene from './Scene.astro';
+import Steps from './Steps.astro';
+import Frames from './Frames.astro';
+import { toRunes } from '../../runes';
+import { how } from '../../sketch/texts';
+---
+
+<section class="how-scroll" id="slik" aria-labelledby="how-heading">
+  <div class="pin">
+    <div class="wrap columns">
+      <div class="words">
+        <span class="runes" aria-hidden="true">{toRunes(how.heading)}</span>
+        <h2 class="section-heading" id="how-heading">{how.heading}</h2>
+        <p class="lead">{how.lead}</p>
+        <Steps mode="scroll" class="column" />
+      </div>
+      <div class="stage">
+        <Scene mode="scroll" alt={how.sceneAlt} />
+      </div>
+      <Frames />
+    </div>
+  </div>
+</section>
+
+<style>
+  .how-scroll {
+    border-top: 1px solid var(--seam);
+  }
+
+  .pin {
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: center;
+  }
+
+  .stage {
+    display: grid;
+    justify-items: center;
+  }
+
+  :global(.how-steps.column) {
+    margin-top: 1.5rem;
+  }
+
+  :global(.how-frames) {
+    grid-column: 1 / -1;
+  }
+
+  /* On a narrow screen the scene comes before the steps, so both are in view while the take runs. */
+  @media (max-width: 859px) {
+    .words {
+      display: contents;
+    }
+
+    .words > * {
+      order: 1;
+    }
+
+    .stage {
+      order: 2;
+    }
+
+    :global(.how-steps.column) {
+      order: 3;
+      margin-top: 0;
+      gap: 0.6rem;
+    }
+
+    :global(.how-steps.column li) {
+      padding-top: 0.4rem;
+    }
+
+    :global(.how-scroll .how-frames) {
+      order: 4;
+    }
+  }
+
+  @media (min-width: 860px) {
+    .columns {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 4rem;
+    }
+  }
+
+  /* The section is several screens tall and names the view timeline the scene and the steps follow; its content is
+     pinned for as long as the section covers the screen, which is the timeline's `contain` range. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .how-scroll {
+        height: 360vh;
+        view-timeline: --how block;
+      }
+
+      .pin {
+        position: sticky;
+        top: 0;
+        display: grid;
+        align-content: center;
+        height: 100vh;
+        height: 100svh;
+        padding-block: 1.25rem;
+      }
+    }
+  }
+
+  @supports not (animation-timeline: view()) {
+    :global(.how-scroll .how-scene[data-mode='scroll']),
+    :global(.how-scroll .how-steps[data-mode='scroll']) {
+      display: none;
+    }
+
+    :global(.how-scroll .how-frames) {
+      display: grid;
+    }
+  }
+</style>

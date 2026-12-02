@@ -1,0 +1,47 @@
+---
+// Sketch A, «Vis det først»: «Slik verkar det» right under the hero, drawn and running on the clock.
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Models from '../../components/Models.astro';
+import Agents from '../../components/Agents.astro';
+import Install from '../../components/Install.astro';
+import Saga from '../../components/Saga.astro';
+import SketchMark from '../../components/sketch/SketchMark.astro';
+import HowDrawn from '../../components/sketch/HowDrawn.astro';
+import SellingPoints from '../../components/sketch/SellingPoints.astro';
+import Platforms from '../../components/sketch/Platforms.astro';
+import ThemeHint from '../../components/sketch/ThemeHint.astro';
+import NotePlaceholder from '../../components/sketch/NotePlaceholder.astro';
+import { heroCopies, modelBadges, modelsIntro, platformPicture, sellingPoints } from '../../sketch/texts';
+---
+
+<Base lang="nn" path="/skisse/a" title="Skisse A – Skald" description="Skisse A av framsida til Skald." noindex hasLanguages={false}>
+  <SketchMark current="a" />
+  <Hero lang="nn" copy={heroCopies.kicker} />
+  <HowDrawn />
+  <SellingPoints points={sellingPoints.numbers}>
+    <figure class="systems">
+      <Platforms />
+      <figcaption>{platformPicture.caption}</figcaption>
+    </figure>
+    <ThemeHint pictures />
+  </SellingPoints>
+  <Models lang="nn" intro={modelsIntro} badges={modelBadges.short} />
+  <Agents lang="nn" />
+  <NotePlaceholder />
+  <Install lang="nn" />
+  <Saga lang="nn" />
+</Base>
+
+<style>
+  .systems {
+    margin: clamp(2.5rem, 6vw, 4rem) 0 0;
+  }
+
+  figcaption {
+    max-width: 44rem;
+    margin-top: 1rem;
+    font-size: 1rem;
+    color: var(--ash);
+  }
+</style>

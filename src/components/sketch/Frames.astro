@@ -1,0 +1,23 @@
+---
+// The four steps of a take as a series of stills. It stands in for the moving scene when reduced motion is asked
+// for, and wherever the page says the scene cannot move (src/styles/how.css).
+import Scene from './Scene.astro';
+import { how } from '../../sketch/texts';
+
+const modes = ['hold', 'speak', 'release', 'done'] as const;
+---
+
+<ol class="how-frames">
+  {
+    how.steps.map((step, i) => (
+      <li>
+        <Scene mode={modes[i]} />
+        <p>
+          <b>{i + 1}</b>
+          <strong>{step.heading}</strong>
+          <span>{step.text}</span>
+        </p>
+      </li>
+    ))
+  }
+</ol>
