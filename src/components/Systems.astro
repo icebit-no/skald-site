@@ -1,9 +1,10 @@
 ---
 // One picture split by slanted lines into macOS, Windows 11 and Omarchy, each pane a slice of that desktop with
-// Skald's pill in the look the theme System has there (docs/design.md in icebit-no/skald, Overlay). The macOS pill
-// is Skald's own, the clip in src/media/, over the picture it was recorded on. The Windows 11 and the Omarchy
-// pills are drawings after design.md's descriptions (D-92, D-87), and so are the three desktops; a capture from
-// each system takes its drawing's place once there is one (README, The three systems).
+// Skald's pill in the look the theme System has there (docs/design.md in icebit-no/skald, Overlay). The macOS and
+// the Omarchy pills are Skald's own, clips in src/media/: on macOS over the picture it was recorded on, on Omarchy
+// over a terminal in the theme's background, the colour it was recorded over. The Windows 11 pill is a drawing
+// after design.md's description (D-92), and the three desktops are drawings; a capture from Windows takes its
+// drawing's place once there is one (README, The three systems).
 import Clip from './Clip.astro';
 import type { Lang } from '../i18n/languages';
 import { t } from '../i18n/ui';
@@ -23,9 +24,11 @@ const media = Object.fromEntries(
   ),
 );
 const glass = clipFiles(media, 'system-macos', lang)!;
+const boxed = clipFiles(media, 'system-omarchy', lang)!;
 const bars = Array.from({ length: 26 });
 const icons = Array.from({ length: 7 });
-const lines = Array.from({ length: 9 });
+const lines = Array.from({ length: 7 });
+const prompt = Array.from({ length: 2 });
 ---
 
 <div class="systems">
@@ -59,14 +62,11 @@ const lines = Array.from({ length: 9 });
         <div class="bar"><span>1 2 3</span><span>14:02</span></div>
         <div class="tiles">
           <div class="tile">{lines.map(() => <i />)}</div>
-          <div class="tile active">{lines.map(() => <i />)}</div>
+          <div class="tile">{lines.map(() => <i />)}</div>
+          <div class="tile active">{prompt.map(() => <i />)}</div>
         </div>
-        <div class="pill box">
-          <span class="title">skald</span>
-          <i class="square"></i>
-          <b>0:02</b>
-          <span class="blocks">▁▂▃▅▆█▇▅▃▂▁▁▂▄▆█▇▆▄▂▁▂▃▅▆▅▃▂</span>
-          <span class="hint">{text.howScene.letGo} Ctrl</span>
+        <div class="boxed">
+          <Clip files={boxed} width={472} height={100} alt="" />
         </div>
       </div>
       <p class="os">Omarchy</p>
@@ -325,9 +325,8 @@ const lines = Array.from({ length: 9 });
     font: inherit;
   }
 
-  /* Omarchy: tiled terminals under a bar, and the box in the theme (D-87): the theme's accent as a 2 pt border,
-     its background at 92 %, «skald» set into the top border, a square for the dot and the level as block
-     characters, in the terminals' type. The colours are a Tokyo Night palette. */
+  /* Omarchy: two terminals under the bar and the focused one below them, and Skald's box over the focused one's
+     empty lower half, a clip of System in Omarchy's Tokyo Night (D-87). The colours are Tokyo Night's. */
   .omarchy {
     background: #101016;
   }
@@ -354,6 +353,7 @@ const lines = Array.from({ length: 9 });
     inset: 8cqw -3cqw -3cqw -3cqw;
     display: grid;
     grid-template-columns: 1fr 1.15fr;
+    grid-template-rows: 28cqw 1fr;
     gap: 2cqw;
   }
 
@@ -361,6 +361,7 @@ const lines = Array.from({ length: 9 });
     display: grid;
     align-content: start;
     gap: 2cqw;
+    overflow: hidden;
     padding: 3cqw 4cqw;
     border: 2px solid #414868;
     background: #1a1b26;
@@ -371,6 +372,8 @@ const lines = Array.from({ length: 9 });
   }
 
   .tile.active {
+    grid-column: 1 / -1;
+    padding-left: 16cqw;
     border-color: #7aa2f7;
   }
 
@@ -384,45 +387,25 @@ const lines = Array.from({ length: 9 });
   .tile i:nth-child(3n + 2) { width: 88%; }
   .tile i:nth-child(4n) { width: 58%; background: #7aa2f7; }
 
-  .box {
-    border: 2px solid #7aa2f7;
-    background: rgb(26 27 38 / 0.92);
-    backdrop-filter: blur(0.5em);
-    font-family: var(--mono);
-    color: #c0caf5;
-  }
-
-  .box .title {
+  /* The clip stands where a drawn pill would: as wide as the clip is to the pill (944 to 860 px), its box 42 of
+     its 200 px above its lower edge. It was recorded over the terminal's ground (scripts/capture/omarchy.sh), and
+     its edges fade into that ground, above the title «skald» cut into the box's top border. */
+  .boxed {
     position: absolute;
-    top: 0;
-    left: 1.2em;
-    translate: 0 -55%;
-    padding-inline: 0.5em;
-    background: #1a1b26;
-    color: #7aa2f7;
+    left: var(--middle);
+    bottom: calc(22% - 3.03cqw);
+    width: 68.06cqw;
+    translate: calc(-50% - 4cqw) 0;
   }
 
-  .box .square {
-    flex: none;
-    width: 0.62em;
-    height: 0.62em;
-    background: #f7768e;
-  }
-
-  .box b {
-    font-weight: 500;
-  }
-
-  .blocks {
-    flex: 1 1 0;
-    min-width: 0;
-    overflow: hidden;
-    font-size: 1.25em;
-    letter-spacing: 0.04em;
-  }
-
-  .box .hint {
-    color: #9aa5ce;
+  .boxed :global(.clip) {
+    display: block;
+    width: 100%;
+    height: auto;
+    mask-image:
+      linear-gradient(to right, transparent, #000 3.5%, #000 96.5%, transparent),
+      linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+    mask-composite: intersect;
   }
 
   /* Narrow: the panes stand over each other, and the lines between them slant the other way. */
@@ -463,13 +446,21 @@ const lines = Array.from({ length: 9 });
       --middle: 50%;
     }
 
-    .tile:first-child {
+    .tile:first-child,
+    .tile.active {
       padding-left: 6cqw;
     }
 
     .pill {
       --w: 74cqw;
       bottom: 26%;
+      translate: -50% 0;
+    }
+
+    /* Lower than the Windows pill, which stands above its taskbar, so it stays clear of the terminals' lines. */
+    .boxed {
+      bottom: calc(14% - 3.61cqw);
+      width: 81.23cqw;
       translate: -50% 0;
     }
 
@@ -508,6 +499,13 @@ const lines = Array.from({ length: 9 });
 
     .tiles {
       inset: 7.5cqw -3cqw -3cqw -3cqw;
+      grid-template-rows: 10cqw 1fr;
+      gap: 1.5cqw;
+    }
+
+    .tile {
+      gap: 1.6cqw;
+      padding-block: 2.4cqw;
     }
 
     .os,

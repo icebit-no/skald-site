@@ -1,9 +1,11 @@
-# Turns the lossless takes of System on macOS (takes.sh) into frames for encode.sh: the pill alone over its
-# backdrop, 30 frames a second, and a still of each take, the moment after the text has arrived. Each loop starts a
-# second into the take, so its first frame, which a browser that does not animate shows, has the pill on it.
+# Turns the lossless takes of System on macOS (takes.sh) or on Omarchy (omarchy.sh) into frames for encoding: the
+# pill alone over its backdrop, 30 frames a second, and a still of each take, the moment after the text has arrived.
+# Each loop starts a second into the take, so its first frame, which a browser that does not animate shows, has the
+# pill on it.
 #
-#   python3 -I scripts/capture/compose.py <work dir>
+#   python3 -I scripts/capture/compose.py <work dir> [take ...]
 #
+# Without takes named it composes takes.sh's, system-nn and system-nb.
 # Needs Pillow and NumPy.
 import os
 import shutil
@@ -73,5 +75,6 @@ def pill_clip(name):
 
 
 os.makedirs(OUT, exist_ok=True)
-for lang in ('nn', 'nb'):
-    pill_clip(f'system-{lang}')
+# The takes named after the work dir, or takes.sh's of System on macOS.
+for name in sys.argv[2:] or [f'system-{lang}' for lang in ('nn', 'nb')]:
+    pill_clip(name)
