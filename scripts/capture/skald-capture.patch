@@ -99,10 +99,10 @@ index 0000000..d2cb4bc
 +    t * t * (3.0 - 2.0 * t)
 +}
 diff --git a/crates/skald-overlay/src/native.rs b/crates/skald-overlay/src/native.rs
-index 6d47482..7e3959f 100644
+index fe15a84..d8356b4 100644
 --- a/crates/skald-overlay/src/native.rs
 +++ b/crates/skald-overlay/src/native.rs
-@@ -120,6 +120,10 @@ mod macos {
+@@ -151,6 +151,10 @@ mod macos {
  
      /// The screen with the window that has keyboard focus, where the text will land.
      pub(crate) fn active_display() -> Option<u64> {
