@@ -71,6 +71,12 @@
   display: inline-block;
 }
 
+/* A plain line that says what Skald is, between the wordmark and the tagline. */
+.kicker {
+  font: 700 clamp(1.05rem, 5cqw, 1.3rem)/1.25 var(--body);
+  color: var(--gold-hi);
+}
+
 .sub {
   font-size: 1rem;
   line-height: 1.45;
@@ -232,6 +238,10 @@
 
   .tag .l {
     display: block;
+  }
+
+  .kicker {
+    font-size: clamp(1.05rem, 1.75cqw, 1.6rem);
   }
 
   .sub {

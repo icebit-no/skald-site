@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { toRunes } from './runes.ts';
-import { t } from './i18n/ui.ts';
+import { buyMeACoffeeUrl, t } from './i18n/ui.ts';
+import { formatDecimal } from './i18n/languages.ts';
+import { models } from './models.ts';
 
 test('the rune table writes the taglines as the hero carves them', () => {
   assert.equal(toRunes('Du snakkar. Skalden skriv.'), 'ᛏᚢ᛫ᛋᚾᛅᚴᚴᛅᚱ᛫ᛋᚴᛅᛚᛏᛁᚾ᛫ᛋᚴᚱᛁᚢ');
@@ -44,4 +46,29 @@ test("Thomas's note is written in both languages or in neither, and dated", () =
     assert.ok(!Number.isNaN(new Date(note.date).getTime()), `${lang}: ${note.date} is not a date`);
   }
   assert.equal(t('nb').note.date, t('nn').note.date, 'the two languages carry the same date');
+});
+
+test('no text names Skald\'s pill «overlegget»', () => {
+  for (const lang of ['nn', 'nb'] as const) {
+    for (const [path, text] of leaves(t(lang))) assert.doesNotMatch(text, /overlegg/i, `${lang}${path}`);
+  }
+});
+
+test('the point about Norwegian quotes the paper\'s numbers as the table has them', () => {
+  const errors = (name: string) => formatDecimal(models.find((model) => model.name === name)!.fleurs!);
+  for (const lang of ['nn', 'nb'] as const) {
+    const { text } = t(lang).points.norwegian;
+    assert.ok(text.includes(`NB-Whisper Large ${errors('NB-Whisper Large')} `), `${lang}: NB-Whisper Large`);
+    assert.match(text, new RegExp(`Whisper large-v3 [^.]* ${errors('Whisper large-v3')} `), `${lang}: Whisper large-v3`);
+  }
+});
+
+test('every model Skald offers has a badge in both languages', () => {
+  for (const lang of ['nn', 'nb'] as const) {
+    for (const model of models) if (model.inSkald) assert.ok(t(lang).modelBadges[model.inSkald], `${lang}: ${model.name}`);
+  }
+});
+
+test("the link to Buy Me a Coffee is unset or leads to a page of its own there", () => {
+  if (buyMeACoffeeUrl !== '') assert.match(buyMeACoffeeUrl, /^https:\/\/(www\.)?buymeacoffee\.com\/[\w.-]+$/);
 });

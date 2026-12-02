@@ -1,9 +1,12 @@
 ---
-// «Frå Thomas»: Thomas's own note, as plain paragraphs signed with his name, a place and a date. Its text is `note`
-// in src/i18n/ui.ts; while it has no paragraphs the section is not built.
+// «Frå Thomas»: Thomas's own note, as plain paragraphs signed with his name, a place and a date, and a rock-carving
+// figure beside it that says a person wrote it. Its text is `note` in src/i18n/ui.ts; while it has no paragraphs the
+// section is not built, the figure with it. Under the note is a plain link to Thomas's page on Buy Me a Coffee,
+// once that page's address is set.
+import Carving from './Carving.astro';
 import { toRunes } from '../runes';
 import { formatDate, type Lang } from '../i18n/languages';
-import { t } from '../i18n/ui';
+import { buyMeACoffeeUrl, t } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -19,14 +22,22 @@ const { paragraphs, name, place, date } = text.note;
       <div class="wrap">
         <span class="runes" aria-hidden="true">{toRunes(text.noteHeading)}</span>
         <h2 class="section-heading" id="note-heading">{text.noteHeading}</h2>
-        <div class="letter">
-          {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-          <p class="signature">
-            <span class="name">{name}</span>
-            <span class="where">
-              {place}, <time datetime={date}>{formatDate(new Date(`${date}T12:00:00Z`))}</time>
-            </span>
-          </p>
+        <div class="sheet">
+          <div class="letter">
+            {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+            <p class="signature">
+              <span class="name">{name}</span>
+              <span class="where">
+                {place}, <time datetime={date}>{formatDate(new Date(`${date}T12:00:00Z`))}</time>
+              </span>
+            </p>
+            {buyMeACoffeeUrl && (
+              <p class="coffee">
+                <a href={buyMeACoffeeUrl}>{text.noteCoffee}</a>
+              </p>
+            )}
+          </div>
+          <Carving alt={text.noteCarvingAlt} />
         </div>
       </div>
     </section>
@@ -35,9 +46,23 @@ const { paragraphs, name, place, date } = text.note;
 
 <style>
   /* A letter: the body type at its own size and colour, a measure that reads easily, and the signature under it. */
+  /* The figure stands to the right of the letter, and under it on a narrow screen, as a mark under a letter. */
+  .sheet {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .sheet :global(.carving) {
+    width: 8.5rem;
+  }
+
   .letter {
     max-width: 38rem;
-    margin-top: 1.5rem;
+  }
+
+  .coffee {
+    margin-top: 2rem;
   }
 
   .letter p + p:not(.signature) {
@@ -57,5 +82,18 @@ const { paragraphs, name, place, date } = text.note;
   .where {
     font-size: 1rem;
     color: var(--ash);
+  }
+
+  @media (min-width: 860px) {
+    .sheet {
+      grid-template-columns: minmax(0, 38rem) minmax(0, 1fr);
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .sheet :global(.carving) {
+      width: clamp(11rem, 20vw, 16rem);
+      margin-inline: auto;
+    }
   }
 </style>

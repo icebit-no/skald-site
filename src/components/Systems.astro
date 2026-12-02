@@ -1,0 +1,524 @@
+---
+// One picture split by slanted lines into macOS, Windows 11 and Omarchy, each pane a slice of that desktop with
+// Skald's pill in the look the theme System has there (docs/design.md in icebit-no/skald, Overlay). The macOS pill
+// is Skald's own, the clip in src/media/, over the picture it was recorded on. The Windows 11 and the Omarchy
+// pills are drawings after design.md's descriptions (D-92, D-87), and so are the three desktops; a capture from
+// each system takes its drawing's place once there is one (README, The three systems).
+import Clip from './Clip.astro';
+import type { Lang } from '../i18n/languages';
+import { t } from '../i18n/ui';
+import { clipFiles } from '../clips';
+import dusk from '../media/macos-dusk.webp?url';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const text = t(lang);
+// Every file in src/media/ by its name, mapped to the address the build gives it.
+const media = Object.fromEntries(
+  Object.entries(import.meta.glob<string>('../media/*', { query: '?url', import: 'default', eager: true })).map(
+    ([path, url]) => [path.slice('../media/'.length), url],
+  ),
+);
+const glass = clipFiles(media, 'system-macos', lang)!;
+const bars = Array.from({ length: 26 });
+const icons = Array.from({ length: 7 });
+const lines = Array.from({ length: 9 });
+---
+
+<div class="systems">
+  <div class="split" role="img" aria-label={text.systemsAlt}>
+    <div class="pane macos">
+      <div class="desk" aria-hidden="true">
+        <div class="dusk">
+          <img src={dusk} width="800" height="260" alt="" loading="lazy" decoding="async" />
+          <Clip files={glass} width={472} height={100} alt="" />
+        </div>
+        <div class="dock">{icons.map(() => <i />)}</div>
+      </div>
+      <p class="os">macOS</p>
+    </div>
+
+    <div class="pane windows">
+      <div class="desk" aria-hidden="true">
+        <div class="pill flyout">
+          <i class="dot"></i>
+          <b>0:02</b>
+          <span class="level">{bars.map(() => <i />)}</span>
+          <span class="hint">{text.howScene.letGo} <kbd>Ctrl</kbd></span>
+        </div>
+        <div class="taskbar">{icons.map(() => <i />)}</div>
+      </div>
+      <p class="os">Windows 11</p>
+    </div>
+
+    <div class="pane omarchy">
+      <div class="desk" aria-hidden="true">
+        <div class="bar"><span>1 2 3</span><span>14:02</span></div>
+        <div class="tiles">
+          <div class="tile">{lines.map(() => <i />)}</div>
+          <div class="tile active">{lines.map(() => <i />)}</div>
+        </div>
+        <div class="pill box">
+          <span class="title">skald</span>
+          <i class="square"></i>
+          <b>0:02</b>
+          <span class="blocks">▁▂▃▅▆█▇▅▃▂▁▁▂▄▆█▇▆▄▂▁▂▃▅▆▅▃▂</span>
+          <span class="hint">{text.howScene.letGo} Ctrl</span>
+        </div>
+      </div>
+      <p class="os">Omarchy</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .systems {
+    container-type: inline-size;
+  }
+
+  /* The panes overlap by twice the slant, and each is cut along the slanted line it shares with its neighbour;
+     the page's ground shows between them as the line. */
+  .split {
+    --slant: 3.4cqw;
+    --line: 0.3cqw;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    aspect-ratio: 3 / 1;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--soot);
+  }
+
+  .pane {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .macos {
+    margin-right: calc(-1 * var(--slant));
+    padding-right: var(--slant);
+    clip-path: polygon(0 0, calc(100% - var(--line)) 0, calc(100% - 2 * var(--slant) - var(--line)) 100%, 0 100%);
+  }
+
+  .windows {
+    margin-inline: calc(-1 * var(--slant));
+    clip-path: polygon(
+      calc(2 * var(--slant) + var(--line)) 0, calc(100% - var(--line)) 0,
+      calc(100% - 2 * var(--slant) - var(--line)) 100%, var(--line) 100%
+    );
+  }
+
+  .omarchy {
+    margin-left: calc(-1 * var(--slant));
+    padding-left: var(--slant);
+    clip-path: polygon(calc(2 * var(--slant) + var(--line)) 0, 100% 0, 100% 100%, var(--line) 100%);
+  }
+
+  /* A pane's desktop fills the pane out to the cut. It is its own container, so the pill is sized from the pane's
+     width. The first and the last pane are wider than the part of them that shows by the slant, 9.26 % of their
+     width, so what is centred in them stands half of that from the middle. */
+  .desk {
+    --middle: 50%;
+    position: absolute;
+    inset: 0;
+    container-type: inline-size;
+    overflow: hidden;
+  }
+
+  .macos .desk {
+    --middle: 45.4%;
+  }
+
+  .omarchy .desk {
+    --middle: 54.6%;
+  }
+
+  /* A pill drawn here: 430 × 58 pt as Skald draws it, with 1em as its 13 pt. Near the bottom of the screen,
+     moved left by as much as the slanted lines have moved the pane's middle there. */
+  .pill {
+    --w: 62cqw;
+    position: absolute;
+    left: var(--middle);
+    bottom: 22%;
+    translate: calc(-50% - 4cqw) 0;
+    display: flex;
+    align-items: center;
+    gap: 0.9em;
+    width: var(--w);
+    height: calc(var(--w) * 0.135);
+    padding-inline: 1.3em;
+    font-size: calc(var(--w) * 0.0302);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .pill b {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hint {
+    margin-left: auto;
+  }
+
+  .os {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: 4px;
+    background: rgb(18 16 13 / 0.72);
+    font: 500 0.8rem/1.3 var(--mono);
+    color: var(--bone);
+  }
+
+  .windows .os,
+  .omarchy .os {
+    left: calc(2 * var(--slant) + 0.75rem);
+  }
+
+  /* macOS: the picture the clip was recorded over, with the clip where it was cut from, its edges faded so the
+     screen's colours and the picture's meet; the sky and the ground go on above and below the picture. */
+  .macos {
+    background: linear-gradient(#0e1322, #1b2233 50%, #161b27 86%);
+  }
+
+  .dusk {
+    position: absolute;
+    left: var(--middle);
+    bottom: 12%;
+    width: 110cqw;
+    aspect-ratio: 1600 / 520;
+    translate: calc(-44.875% - 4cqw) 0;
+  }
+
+  .dusk > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .dusk :global(.clip) {
+    position: absolute;
+    left: 15.375%;
+    top: 57.31%;
+    width: 59%;
+    height: auto;
+    mask-image:
+      linear-gradient(to right, transparent, #000 3.5%, #000 96.5%, transparent),
+      linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+    mask-composite: intersect;
+  }
+
+  .dock,
+  .taskbar {
+    position: absolute;
+    left: var(--middle);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.6cqw;
+  }
+
+  .dock {
+    bottom: 3%;
+    translate: calc(-50% - 3.2cqw) 0;
+    padding: 1.3cqw 1.6cqw;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 3.4cqw;
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  .dock i,
+  .taskbar i {
+    width: 5.6cqw;
+    height: 5.6cqw;
+    border-radius: 1.4cqw;
+    background: rgb(255 255 255 / 0.22);
+  }
+
+  /* Windows 11: a dark desktop, the taskbar, and the flyout in acrylic (D-92): the blur behind it under a tint of
+     40 40 40 at 78 %, 8 px corners, a stroke inside the edge, a round dot, rounded bars and the key as a key cap. */
+  .windows .desk {
+    background:
+      radial-gradient(90% 70% at 62% 108%, #3f8ae0, rgb(31 79 160 / 0.7) 45%, rgb(31 79 160 / 0) 75%),
+      radial-gradient(70% 60% at 20% 20%, rgb(28 62 128 / 0.8), rgb(28 62 128 / 0) 70%),
+      #0a1226;
+  }
+
+  .taskbar {
+    bottom: 0;
+    width: 100%;
+    height: 11%;
+    translate: -50% 0;
+    padding-right: 6cqw;
+    background: rgb(28 30 36 / 0.86);
+    gap: 2.2cqw;
+  }
+
+  .taskbar i {
+    width: 4.4cqw;
+    height: 4.4cqw;
+    border-radius: 1cqw;
+  }
+
+  .taskbar i:first-child {
+    background: #60cdff;
+  }
+
+  .flyout {
+    border-radius: calc(var(--w) * 0.0186);
+    background: rgb(40 40 40 / 0.78);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+    backdrop-filter: blur(1.6em) saturate(1.25);
+    font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+    color: rgb(255 255 255 / 0.79);
+  }
+
+  .flyout .dot {
+    flex: none;
+    width: 0.75em;
+    height: 0.75em;
+    border-radius: 50%;
+    background: #ff99a4;
+  }
+
+  .flyout b {
+    font-size: 1.15em;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .level {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 1.9em;
+    min-width: 0;
+  }
+
+  .level i {
+    width: 0.23em;
+    height: 14%;
+    border-radius: 0.12em;
+    background: currentcolor;
+  }
+
+  .level i:nth-child(n + 3):nth-child(-n + 11) { height: 52%; }
+  .level i:nth-child(n + 5):nth-child(-n + 9) { height: 86%; }
+  .level i:nth-child(7) { height: 100%; }
+  .level i:nth-child(n + 15):nth-child(-n + 24) { height: 46%; }
+  .level i:nth-child(n + 17):nth-child(-n + 22) { height: 78%; }
+  .level i:nth-child(n + 19):nth-child(-n + 20) { height: 96%; }
+
+  kbd {
+    display: inline-block;
+    margin-left: 0.25em;
+    padding: 0.22em 0.5em;
+    border: 1px solid rgb(255 255 255 / 0.28);
+    border-bottom-width: 2px;
+    border-radius: 0.3em;
+    font: inherit;
+  }
+
+  /* Omarchy: tiled terminals under a bar, and the box in the theme (D-87): the theme's accent as a 2 pt border,
+     its background at 92 %, «skald» set into the top border, a square for the dot and the level as block
+     characters, in the terminals' type. The colours are a Tokyo Night palette. */
+  .omarchy {
+    background: #101016;
+  }
+
+  .omarchy .desk {
+    font-family: var(--mono);
+  }
+
+  .bar {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    padding: 1.2cqw 3cqw 1.2cqw 20cqw;
+    background: #1a1b26;
+    font-size: 2.6cqw;
+    line-height: 1.2;
+    color: #a9b1d6;
+  }
+
+  /* The tiles run out over the cut, the bottom and the right edge, as a slice of a wider desktop. */
+  .tiles {
+    position: absolute;
+    inset: 8cqw -3cqw -3cqw -3cqw;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 2cqw;
+  }
+
+  .tile {
+    display: grid;
+    align-content: start;
+    gap: 2cqw;
+    padding: 3cqw 4cqw;
+    border: 2px solid #414868;
+    background: #1a1b26;
+  }
+
+  .tile:first-child {
+    padding-left: 22cqw;
+  }
+
+  .tile.active {
+    border-color: #7aa2f7;
+  }
+
+  .tile i {
+    height: 1.3cqw;
+    width: 70%;
+    background: #414868;
+  }
+
+  .tile i:nth-child(3n + 1) { width: 46%; background: #9ece6a; }
+  .tile i:nth-child(3n + 2) { width: 88%; }
+  .tile i:nth-child(4n) { width: 58%; background: #7aa2f7; }
+
+  .box {
+    border: 2px solid #7aa2f7;
+    background: rgb(26 27 38 / 0.92);
+    backdrop-filter: blur(0.5em);
+    font-family: var(--mono);
+    color: #c0caf5;
+  }
+
+  .box .title {
+    position: absolute;
+    top: 0;
+    left: 1.2em;
+    translate: 0 -55%;
+    padding-inline: 0.5em;
+    background: #1a1b26;
+    color: #7aa2f7;
+  }
+
+  .box .square {
+    flex: none;
+    width: 0.62em;
+    height: 0.62em;
+    background: #f7768e;
+  }
+
+  .box b {
+    font-weight: 500;
+  }
+
+  .blocks {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 1.25em;
+    letter-spacing: 0.04em;
+  }
+
+  .box .hint {
+    color: #9aa5ce;
+  }
+
+  /* Narrow: the panes stand over each other, and the lines between them slant the other way. */
+  @media (max-width: 699px) {
+    .split {
+      --slant: 3.5cqw;
+      --line: 0.5cqw;
+      grid-template-columns: minmax(0, 1fr);
+      aspect-ratio: auto;
+    }
+
+    .pane {
+      height: 52cqw;
+    }
+
+    .macos {
+      margin: 0 0 calc(-1 * var(--slant));
+      padding: 0;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2 * var(--slant) - var(--line)), 0 calc(100% - var(--line)));
+    }
+
+    .windows {
+      margin: calc(-1 * var(--slant)) 0;
+      clip-path: polygon(
+        0 calc(2 * var(--slant) + var(--line)), 100% var(--line),
+        100% calc(100% - 2 * var(--slant) - var(--line)), 0 calc(100% - var(--line))
+      );
+    }
+
+    .omarchy {
+      margin: calc(-1 * var(--slant)) 0 0;
+      padding: 0;
+      clip-path: polygon(0 calc(2 * var(--slant) + var(--line)), 100% var(--line), 100% 100%, 0 100%);
+    }
+
+    .macos .desk,
+    .omarchy .desk {
+      --middle: 50%;
+    }
+
+    .tile:first-child {
+      padding-left: 6cqw;
+    }
+
+    .pill {
+      --w: 74cqw;
+      bottom: 26%;
+      translate: -50% 0;
+    }
+
+    .dusk {
+      width: 125cqw;
+      bottom: 14%;
+      translate: -44.875% 0;
+    }
+
+    .dock {
+      translate: -50% 0;
+      padding: 0.8cqw 1.2cqw;
+      gap: 1.1cqw;
+    }
+
+    .dock i {
+      width: 3.6cqw;
+      height: 3.6cqw;
+      border-radius: 0.9cqw;
+    }
+
+    .taskbar {
+      padding-right: 0;
+      gap: 1.6cqw;
+    }
+
+    .taskbar i {
+      width: 3.2cqw;
+      height: 3.2cqw;
+    }
+
+    .bar {
+      padding: 2.4cqw 3cqw 0.8cqw;
+      font-size: 2.2cqw;
+    }
+
+    .tiles {
+      inset: 7.5cqw -3cqw -3cqw -3cqw;
+    }
+
+    .os,
+    .windows .os,
+    .omarchy .os {
+      top: calc(2 * var(--slant) + 0.4rem);
+      left: 0.75rem;
+    }
+
+    .macos .os {
+      top: 0.6rem;
+    }
+  }
+</style>
