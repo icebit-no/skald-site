@@ -1,8 +1,12 @@
-# Turns the lossless takes of System on macOS (takes.sh) into frames for encode.sh: the pill alone over its
-# backdrop, 30 frames a second, and a still of each take, the moment after the text has arrived. Each loop starts a
-# second into the take, so its first frame, which a browser that does not animate shows, has the pill on it.
+# Turns the lossless takes of System on macOS (takes.sh) or Windows (takes.ps1) into frames for encode.sh or encode.ps1:
+# the pill alone over its backdrop, 30 frames a second, and a still of each take, the moment after the text has arrived.
+# Each loop starts a second into the take, so its first frame, which a browser that does not animate shows, has the
+# pill on it.
 #
-#   python3 -I scripts/capture/compose.py <work dir>
+#   python3 -I scripts/capture/compose.py <work dir> [takes]
+#
+# <takes> is the takes' name before the language: system for the macOS takes (takes.sh), system-windows for the
+# Windows ones (takes.ps1).
 #
 # Needs Pillow and NumPy.
 import os
@@ -14,6 +18,7 @@ import numpy as np
 from PIL import Image
 
 WORK = sys.argv[1]
+TAKES = sys.argv[2] if len(sys.argv) > 2 else 'system'
 RAW, OUT = f'{WORK}/raw', f'{WORK}/frames'
 W, H = 988, 244  # the overlay's window as take.sh crops it: 494 × 122 points
 FPS = 60  # the recording's; the clips keep every second frame
@@ -74,4 +79,4 @@ def pill_clip(name):
 
 os.makedirs(OUT, exist_ok=True)
 for lang in ('nn', 'nb'):
-    pill_clip(f'system-{lang}')
+    pill_clip(f'{TAKES}-{lang}')
