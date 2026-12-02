@@ -305,6 +305,6 @@ const texts: Record<Lang, Texts> = { nn, nb };
  * Thomas's page on Buy Me a Coffee, `https://buymeacoffee.com/<name>`, the same in both languages. While it is
  * empty, «Frå Thomas» has no link to it.
  */
-export const buyMeACoffeeUrl = '';
+export const buyMeACoffeeUrl = 'https://buymeacoffee.com/thomastvedt';
 
 export const t = (lang: Lang): Texts => texts[lang];
