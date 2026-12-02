@@ -26,5 +26,22 @@ test('nynorsk and bokmål have the same texts, none of them empty', () => {
   const nn = leaves(t('nn'));
   const nb = leaves(t('nb'));
   assert.deepEqual([...nb.keys()], [...nn.keys()]);
-  for (const [path, text] of [...nn, ...nb]) assert.notEqual(text.trim(), '', `${path} is empty`);
+  // Thomas's note may wait, in both languages at once; its signature is empty only while it has no paragraphs.
+  const waiting = (path: string) => /^\.note\.(name|place|date)$/.test(path) && t('nn').note.paragraphs.length === 0;
+  for (const [path, text] of [...nn, ...nb]) {
+    if (!waiting(path)) assert.notEqual(text.trim(), '', `${path} is empty`);
+  }
+});
+
+test("Thomas's note is written in both languages or in neither, and dated", () => {
+  for (const lang of ['nn', 'nb'] as const) {
+    const note = t(lang).note;
+    if (note.paragraphs.length === 0) {
+      assert.deepEqual([note.name, note.place, note.date], ['', '', ''], `${lang}: a signature without a note`);
+      continue;
+    }
+    assert.match(note.date, /^\d{4}-\d{2}-\d{2}$/, `${lang}: the date is written YYYY-MM-DD`);
+    assert.ok(!Number.isNaN(new Date(note.date).getTime()), `${lang}: ${note.date} is not a date`);
+  }
+  assert.equal(t('nb').note.date, t('nn').note.date, 'the two languages carry the same date');
 });

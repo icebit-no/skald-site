@@ -1,0 +1,187 @@
+---
+// «Slik verkar det»: a take from holding the key to the text being inserted, the overlay's themes, System's look on
+// each system whose clip is here, and the settings window. The clips were captured from Skald's own overlay and
+// settings examples (README, Skald at work).
+import Clip from './Clip.astro';
+import { toRunes } from '../runes';
+import type { Lang } from '../i18n/languages';
+import { t } from '../i18n/ui';
+import { clipFiles, systemLooks, themeClips } from '../showcase';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const text = t(lang);
+// Every file in src/media/ by its name, mapped to the address the build gives it.
+const media = Object.fromEntries(
+  Object.entries(import.meta.glob<string>('../media/*', { query: '?url', import: 'default', eager: true })).map(
+    ([path, url]) => [path.slice('../media/'.length), url],
+  ),
+);
+const take = clipFiles(media, 'take', lang)!;
+const themes = themeClips.map((clip, i) => ({ files: clipFiles(media, clip, lang)!, ...text.themes[i] }));
+const looks = systemLooks.flatMap((look) => {
+  const files = clipFiles(media, look.clip, lang);
+  return files ? [{ ...look, files, ...text.systemLooks[look.id] }] : [];
+});
+const settings = media[`settings-${lang}.webp`];
+---
+
+<section class="section" id="slik" aria-labelledby="showcase-heading">
+  <div class="wrap">
+    <div class="columns">
+      <div>
+        <span class="runes" aria-hidden="true">{toRunes(text.showcaseHeading)}</span>
+        <h2 class="section-heading" id="showcase-heading">{text.showcaseHeading}</h2>
+        <p class="lead">{text.showcaseIntro}</p>
+      </div>
+      <figure class="take">
+        <Clip files={take} width={496} height={208} alt={text.takeAlt} />
+        <figcaption>{text.takeCaption}</figcaption>
+      </figure>
+    </div>
+
+    <h3 class="part-heading">{text.themesHeading}</h3>
+    <p class="note">{text.themesIntro}</p>
+    <ul class="looks">
+      {
+        themes.map((theme) => (
+          <li>
+            <figure>
+              <Clip files={theme.files} width={472} height={100} alt={theme.alt} />
+              <figcaption>
+                <strong>{theme.name}</strong> {theme.text}
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      looks.length > 0 && (
+        <>
+          <h3 class="part-heading">{text.systemHeading}</h3>
+          <p class="note">{text.systemIntro}</p>
+          <ul class="looks systems">
+            {looks.map((look) => (
+              <li data-look={look.id}>
+                <figure>
+                  <Clip files={look.files} width={look.width} height={look.height} alt={look.alt} />
+                  <figcaption>
+                    <strong>{look.name}</strong> {look.text}
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+
+    <h3 class="part-heading">{text.settingsHeading}</h3>
+    <figure class="settings">
+      <img src={settings} width="720" height="824" alt={text.settingsAlt} loading="lazy" decoding="async" />
+      <figcaption>{text.settingsCaption}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  /* A clip is a picture of the screen: a plain backdrop, framed like the site's other boxes. */
+  figure :global(.clip),
+  .settings img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+
+  figure :global(.clip) {
+    border: 1px solid var(--seam);
+    border-radius: 6px;
+    background: var(--iron);
+  }
+
+  figcaption {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    color: var(--ash);
+  }
+
+  figcaption strong {
+    color: var(--bone);
+    font-weight: 700;
+  }
+
+  .take {
+    max-width: 496px;
+  }
+
+  .part-heading {
+    margin-top: 3.5rem;
+    font: 650 1.5rem/1.15 var(--display);
+  }
+
+  .note {
+    max-width: 44rem;
+    margin-top: 0.6rem;
+    font-size: 1rem;
+    color: var(--ash);
+  }
+
+  .looks {
+    display: grid;
+    gap: 2rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The window is drawn at most at its own size. Its ground is the page's, so an edge in the seam's colour follows
+     its own rounded corners (18 of its 720 × 824 points) and says where it ends. */
+  .settings {
+    margin-top: 1.5rem;
+    max-width: 720px;
+  }
+
+  .settings img {
+    border: 1px solid var(--seam);
+    border-radius: 2.5% / 2.18%;
+  }
+
+  @media (min-width: 640px) {
+    .looks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 860px) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 4rem;
+    }
+
+    .take {
+      justify-self: end;
+    }
+
+    .looks {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+  }
+</style>

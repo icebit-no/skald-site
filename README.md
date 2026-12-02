@@ -20,10 +20,12 @@ npm run build     # dist/, then scripts/check-dist.mjs
 npm run preview   # the built site
 ```
 
-The build reads Skald's releases from GitHub for «Sagaen» (`src/releases.ts`), so it needs the network. It asks
-anonymously, which GitHub allows 60 times an hour per address; with `GITHUB_TOKEN` set it asks with that token
-instead (`GITHUB_TOKEN=$(gh auth token) npm run build`). A failed request fails the build rather than show no
-releases.
+The build reads Skald's releases from GitHub for «Sagaen» and the download button (`src/releases.ts`), so it needs
+the network. It asks anonymously, which GitHub allows 60 times an hour per address; with `GITHUB_TOKEN` set it asks
+with that token instead (`GITHUB_TOKEN=$(gh auth token) npm run build`). A failed request fails the build rather
+than show no releases. With `SKALD_RELEASES_FILE` set it reads that file instead, a list in GitHub's own shape, and
+asks GitHub nothing: `SKALD_RELEASES_FILE=src/fixtures/releases-stable.json npm run build` builds the site as it
+will be once a release is out, and `src/fixtures/releases-prerelease.json` as it is with only a pre-release.
 
 `npm run build` fails when a page lacks its other language, when a page has an inline script, style element or style
 attribute (nginx's content security policy allows neither), when it loads anything from another host, when an
@@ -40,7 +42,10 @@ with the `.ts` extension.
 | Every text a visitor reads | `src/i18n/ui.ts`: `nn`, and `nb` with the same keys (a test checks both) |
 | The models and their error rates | `src/models.ts`, from Skald's `docs/research.md`, Models |
 | The hero | `src/components/Hero.astro`, `src/styles/hero.css`, `src/scripts/hero.js` |
-| The sections | `src/components/`: `Points`, `Models`, `Agents`, `Install`, `Saga`, `Footer` |
+| The sections | `src/components/`: `Points`, `Showcase`, `Models`, `Agents`, `Note`, `Install`, `Saga`, `Footer` |
+| «Slik verkar det»: Skald at work | `src/components/Showcase.astro` and `Clip.astro`; the clips in `src/media/`, named in `src/showcase.ts`; how they were made in `scripts/capture/` |
+| Thomas's note, «Frå Thomas» | `note` in `src/i18n/ui.ts`, `src/components/Note.astro`; not built while it is empty |
+| The download button and the install commands | `src/downloads.ts`: the release they follow, its file for each system, the packages and whether each is there yet; the fixtures in `src/fixtures/` |
 | Fonts | `src/fonts/`: Eczar, Alegreya Sans, Noto Sans Runic and IBM Plex Mono as WOFF2 (Latin, and the Runic block), each with its `OFL-*.txt` |
 | Icons | `public/icon-*.png`, copied from Skald's `assets/icon` |
 
@@ -68,17 +73,63 @@ markup, so the print is in place when the page is first drawn. The runes follow 
 When the hero is wider than 760 px, the copy sits in the print's dark left half; narrower, it stands under the print,
 and at 390 px the download button is in the first screen.
 
+## Skald at work
+
+«Slik verkar det», after the three points, shows a take from holding the key to the text being inserted, the
+overlay's themes (Runepinne, Smidd jern, Rund), the theme System on each system there is a clip of, and the settings
+window. Each clip is three files in `src/media/`: an animated AVIF, an animated WebP for browsers without animated
+AVIF, and a still WebP; a `<picture>` picks the still when reduced motion is asked for, so it needs no script and
+nothing in the content security policy beyond `img-src 'self'`. Each language has its own clips, since the overlay's
+hint and words follow the language (`slepp ⌘`, `slipp ⌘`).
+
+The clips are Skald's own overlay and settings window, from Skald's `skald-overlay` and `skald-settings` examples,
+recorded on a Mac over a plain backdrop window so nothing else on the screen is in them (`scripts/capture/`). The
+document card above the pill in the first clip is drawn in afterwards (`compose.py`), to show where the text lands.
+To make them again, in a copy of Skald (never Skald's own checkout):
+
+```sh
+# In the copy of Skald: the capture example, and the pill and the settings window on a chosen display.
+git apply /path/to/skald-site/scripts/capture/skald-capture.patch
+cargo build --release -p skald-overlay --example capture
+cargo build --release -p skald-settings --example settings
+
+# In skald-site, with DISPLAY_ID, BACKDROP, DEVICE and CROP set for the Mac (take.sh says how):
+SKALD_TARGET=/path/to/skald-copy/target scripts/capture/takes.sh /tmp/skald-takes
+python3 -I scripts/capture/compose.py /tmp/skald-takes
+scripts/capture/encode.sh /tmp/skald-takes   # into src/media/
+```
+
+System's look on other systems: `src/showcase.ts` lists macOS, Windows 11 and Omarchy, which Skald's main branch
+draws (D-87, D-92), and the page shows each one whose clip is in `src/media/`. On macOS System draws as Rund. A clip
+of Windows or Omarchy has to be recorded on that system: save it as `system-windows-nn.avif`, `system-windows-nn.webp`
+and `system-windows-nn-still.webp` (and `-nb`, or without the language when it is the same in both; `system-omarchy-…`
+for Omarchy), 944 × 200 px with the pill centred, and the card appears with its texts from `systemLooks` in
+`src/i18n/ui.ts`.
+
+## Thomas's note
+
+«Frå Thomas», before the install commands, is Thomas's own note: why he made Skald, and that all of it was made with
+AI and is open source. Its text is `note` in `src/i18n/ui.ts`, in nynorsk and bokmål: plain paragraphs, his name,
+a place and the date. While it has no paragraphs the section is not built; a test fails when only one language has
+it, or a signature has no note.
+
 ## The download button and the install commands
 
-Skald has no release yet. The button names the visitor's system («Skald for macOS») and says that the first version
-is coming; it leads to that system's install commands (`#macos`, `#windows`, `#linux`), which say the same above the
-commands. `src/scripts/system.js` names the system on `<html>` (`data-system`) before the page is drawn; a system it
-does not know, a phone among them, keeps macOS.
+The button names the visitor's system («Skald for macOS»); `src/scripts/system.js` names the system on `<html>`
+(`data-system`) before the page is drawn, and a system it does not know, a phone among them, keeps macOS. It
+follows Skald's releases (`src/downloads.ts`): while every release is a pre-release, it says that the first version
+is coming and leads to that system's install commands (`#macos`, `#windows`, `#linux`), which say the same above
+them. Once a release is out that is not a pre-release, the button is a link to that release's file for the system
+(`Skald-X.Y.Z.zip`, `skald-X.Y.Z-windows-x86_64.zip`, `skald-X.Y.Z-linux-x86_64.tar.gz`, as Skald's
+`packaging/RELEASING.md` names them), «Last ned versjon X.Y.Z», the install cards offer the same file, and the
+notice goes. The release is the highest version that is not a pre-release, so a fix on an older line does not take
+its place. The site shows a new release once it is built again.
 
 The commands are the packages Skald's plan names: the shared tap `icebit-no/homebrew-tap` and bucket
-`icebit-no/scoop-bucket` (D-14), winget, and the AUR package `skald-bin`. When the first release is out, the button
-becomes a link to its download and the notice in the install section goes; check the winget id against the
-manifest then.
+`icebit-no/scoop-bucket` (D-14), winget, and the AUR package `skald-bin`. A package that is not there yet is listed
+last in its card, marked «kjem seinare», until its flag in `packageReady` in `src/downloads.ts` is turned on: winget
+waits for Microsoft to accept the pull request to winget-pkgs, and `skald-bin` for an AUR account. Linux has the
+release's tarball meanwhile. Check the winget id against the manifest when winget's flag is turned on.
 
 ## Addresses and languages
 
@@ -87,15 +138,16 @@ names both in `<link rel="alternate" hreflang>`. The language switch in the corn
 footer, are plain links; they also store the choice in `localStorage` (`skald-language`), and
 `src/scripts/language.js`, in `<head>`, sends a reader who chose the other language to its page before anything is
 drawn. Without storage the links still work; the choice is just not kept. Section addresses are the same in both
-languages (`#modell`, `#agent`, `#installer`, `#sagaen`), so a switch keeps the reader's place.
+languages (`#slik`, `#modell`, `#agent`, `#thomas`, `#installer`, `#sagaen`), so a switch keeps the reader's place.
 
 No analytics, no cookies, nothing loaded from another host: the page asks nothing of any host but its own.
 
 ## CI
 
 `.github/workflows/build.yaml` runs on every pull request and push to `main`, on GitHub's own runners: one job runs
-`npm test` and `npm run build` with its checks; the other builds the image, starts it the way svalbard does
-(unprivileged, read-only, no capabilities) and asks its nginx for each page from inside the container.
+`npm test` and `npm run build` with its checks, once with the release fixture and once with Skald's releases as they
+are; the other builds the image, starts it the way svalbard does (unprivileged, read-only, no capabilities) and asks
+its nginx for each page from inside the container.
 `release.yaml` builds and pushes the image when a release is published.
 
 ## Deploy

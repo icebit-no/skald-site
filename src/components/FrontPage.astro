@@ -4,6 +4,8 @@ import Hero from './Hero.astro';
 import Points from './Points.astro';
 import Models from './Models.astro';
 import Agents from './Agents.astro';
+import Showcase from './Showcase.astro';
+import Note from './Note.astro';
 import Install from './Install.astro';
 import Saga from './Saga.astro';
 import type { Lang } from '../i18n/languages';
@@ -20,8 +22,10 @@ const text = t(lang);
 <Base lang={lang} path="/" title={text.title} description={text.description}>
   <Hero lang={lang} />
   <Points lang={lang} />
+  <Showcase lang={lang} />
   <Models lang={lang} />
   <Agents lang={lang} />
+  <Note lang={lang} />
   <Install lang={lang} />
   <Saga lang={lang} />
 </Base>

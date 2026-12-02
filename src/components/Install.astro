@@ -2,48 +2,57 @@
 import { toRunes } from '../runes';
 import type { Lang } from '../i18n/languages';
 import { t } from '../i18n/ui';
-import { releasesUrl } from '../releases';
+import { releases, releasesUrl } from '../releases';
+import { currentRelease, packageReady, systems, waysFor, type Way } from '../downloads';
 
 interface Props {
   lang: Lang;
 }
 
 const text = t(Astro.props.lang);
-// The packages docs/plan.md in icebit-no/skald plans: one Homebrew tap and one Scoop bucket for every icebit app
-// (D-14), winget, and the AUR package skald-bin.
-const systems = [
-  { id: 'macos', name: 'macOS', ways: [{ label: text.withHomebrew, lines: ['brew install --cask icebit-no/tap/skald'] }] },
-  {
-    id: 'windows',
-    name: 'Windows',
-    ways: [
-      { label: text.withWinget, lines: ['winget install Icebit.Skald'] },
-      { label: text.orWithScoop, lines: ['scoop bucket add icebit https://github.com/icebit-no/scoop-bucket', 'scoop install icebit/skald'] },
-    ],
-  },
-  { id: 'linux', name: 'Linux', ways: [{ label: text.fromAur, lines: ['yay -S skald-bin'] }] },
-];
+// The packages docs/plan.md in icebit-no/skald plans (src/downloads.ts), and the release's files once one is out
+// that is not a pre-release. A package that is not there yet is listed last, marked «kjem seinare».
+const release = currentRelease(await releases());
+const marked = Object.values(packageReady).some((ready) => !ready);
+const label = (way: Way) => {
+  if (way.kind === 'download') return way.first ? text.download : text.orDownload;
+  if (way.id === 'aur') return way.first || !way.ready ? text.fromAur : text.orFromAur;
+  return way.first || !way.ready ? text.withTool(way.tool) : text.orWithTool(way.tool);
+};
 ---
 
 <section class="section" id="installer" aria-labelledby="install-heading">
   <div class="wrap">
     <span class="runes" aria-hidden="true">{toRunes(text.installHeading)}</span>
     <h2 class="section-heading" id="install-heading">{text.installHeading}</h2>
-    <p class="notice">
-      {text.installNotYet} <a href={releasesUrl}>{text.installFollow}</a>.
-    </p>
+    {
+      !release && (
+        <p class="notice">
+          {text.installNotYet} {marked && <>{text.installLater} </>}<a href={releasesUrl}>{text.installFollow}</a>.
+        </p>
+      )
+    }
 
     <div class="systems">
       {
         systems.map((system) => (
           <article class="system" id={system.id} aria-labelledby={`${system.id}-heading`}>
             <h3 id={`${system.id}-heading`}>{system.name}</h3>
-            {system.ways.map((way) => (
-              <>
-                <p class="way">{way.label}</p>
-                <pre><code>{way.lines.map((command) => <span class="line"><span class="prompt" aria-hidden="true">$ </span>{command}</span>)}</code></pre>
-              </>
-            ))}
+            {waysFor(system.id, release).map((way) =>
+              way.kind === 'download' ? (
+                <p class="way">
+                  {label(way)} <a class="file" href={way.url}>{way.file}</a>{system.id === 'macos' && <>, {text.forAppleSilicon}</>}
+                </p>
+              ) : (
+                <div class:list={['package', { later: !way.ready }]}>
+                  <p class="way">
+                    {label(way)}
+                    {!way.ready && <span class="mark">{text.later}</span>}
+                  </p>
+                  <pre><code>{way.lines.map((command) => <span class="line"><span class="prompt" aria-hidden="true">$ </span>{command}</span>)}</code></pre>
+                </div>
+              ),
+            )}
           </article>
         ))
       }
@@ -91,6 +100,22 @@ const systems = [
   .way {
     margin-top: 1rem;
     font-size: 1rem;
+    color: var(--ash);
+  }
+
+  .file {
+    overflow-wrap: anywhere;
+  }
+
+  /* A package that is not there yet: marked, and its commands in the quiet colour. */
+  .mark {
+    margin-left: 0.6rem;
+    font: 500 0.75rem/1 var(--mono);
+    color: var(--gold-hi);
+    white-space: nowrap;
+  }
+
+  .later pre {
     color: var(--ash);
   }
 
