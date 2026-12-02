@@ -29,23 +29,32 @@ test('nynorsk and bokmål have the same texts, none of them empty', () => {
   const nb = leaves(t('nb'));
   assert.deepEqual([...nb.keys()], [...nn.keys()]);
   // Thomas's note may wait, in both languages at once; its signature is empty only while it has no paragraphs.
-  const waiting = (path: string) => /^\.note\.(name|date)$/.test(path) && t('nn').note.paragraphs.length === 0;
+  const waiting = (path: string) => path === '.note.signature' && t('nn').note.paragraphs.length === 0;
   for (const [path, text] of [...nn, ...nb]) {
     if (!waiting(path)) assert.notEqual(text.trim(), '', `${path} is empty`);
   }
 });
 
-test("Thomas's note is written in both languages or in neither, and dated", () => {
+test("Thomas's note is written in both languages or in neither, signed «Helsing Thomas» without a date", () => {
   for (const lang of ['nn', 'nb'] as const) {
     const note = t(lang).note;
     if (note.paragraphs.length === 0) {
-      assert.deepEqual([note.name, note.date], ['', ''], `${lang}: a signature without a note`);
+      assert.equal(note.signature, '', `${lang}: a signature without a note`);
       continue;
     }
-    assert.match(note.date, /^\d{4}-\d{2}-\d{2}$/, `${lang}: the date is written YYYY-MM-DD`);
-    assert.ok(!Number.isNaN(new Date(note.date).getTime()), `${lang}: ${note.date} is not a date`);
+    assert.equal(note.signature, 'Helsing Thomas', `${lang}: the signature`);
+    assert.ok(!('date' in note), `${lang}: the note carries no date`);
   }
-  assert.equal(t('nb').note.date, t('nn').note.date, 'the two languages carry the same date');
+  assert.deepEqual(t('nb').note, t('nn').note, 'both pages show the same note, in Thomas\'s nynorsk');
+});
+
+test('the site\'s own words say «KI», never «AI»; Thomas\'s note keeps his words, and the AI lab keeps its name', () => {
+  for (const lang of ['nn', 'nb'] as const) {
+    for (const [path, text] of leaves(t(lang))) {
+      if (path.startsWith('.note.paragraphs.')) continue;
+      assert.doesNotMatch(text.replaceAll('Nasjonalbiblioteket AI Lab', ''), /\bAI\b/, `${lang}${path}`);
+    }
+  }
 });
 
 test('no text names Skald\'s pill «overlegget»', () => {

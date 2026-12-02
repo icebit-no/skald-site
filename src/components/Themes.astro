@@ -1,7 +1,8 @@
 ---
 // The line about the themes under the picture of the three systems: three small drawings of Skald's pill halfway
-// through carving, as the settings window's tiles show the themes (the rune stick, System and Rund), and a
-// sentence that says Skald can look like the system or like one of the themes it comes with.
+// through carving, as the settings window's tiles show the themes it comes with (Runepinne, Smidd jern and Rund;
+// System is the picture above), and a sentence that says Skald can look like the system or like one of them.
+import Serpents from './Serpents.astro';
 import { toRunes } from '../runes';
 import type { Lang } from '../i18n/languages';
 import { t } from '../i18n/ui';
@@ -11,10 +12,11 @@ interface Props {
 }
 
 const text = t(Astro.props.lang);
-// The themes' names are Skald's own, the same in both languages.
+// The themes' names are Skald's own, the same in both languages. Runepinne and Smidd jern carve runes, Smidd jern
+// fewer, since its ornamented ends take room; Rund carves none, so its chisel crosses bars.
 const themes = [
-  { look: 'runepinne', name: 'Runepinne' },
-  { look: 'system', name: 'System' },
+  { look: 'runepinne', name: 'Runepinne', carved: 'skalden skriv' },
+  { look: 'smidd-jern', name: 'Smidd jern', carved: 'skalden' },
   { look: 'rund', name: 'Rund' },
 ];
 const bars = Array.from({ length: 9 });
@@ -23,10 +25,11 @@ const bars = Array.from({ length: 9 });
 <div class="themes">
   <ul aria-hidden="true">
     {
-      themes.map(({ look, name }) => (
+      themes.map(({ look, name, carved }) => (
         <li>
           <span class:list={['mini', look]}>
-            {look === 'runepinne' ? <span class="cut">{toRunes('skalden skriv')}</span> : <span class="cut">{bars.slice(0, 6).map(() => <i />)}</span>}
+            {look === 'smidd-jern' && <Serpents />}
+            {carved ? <span class="cut">{toRunes(carved)}</span> : <span class="cut">{bars.slice(0, 6).map(() => <i />)}</span>}
             <i class="chisel" />
             <span class="ahead">{bars.map(() => <i />)}</span>
           </span>
@@ -110,30 +113,58 @@ const bars = Array.from({ length: 9 });
     color: #ecd9a6;
   }
 
-  .runepinne .cut {
-    font: 400 0.8rem/1 var(--rune);
-    white-space: nowrap;
-  }
-
   .runepinne .chisel {
     background: var(--gold-hi);
   }
 
-  .system {
-    border: 1px solid rgb(255 255 255 / 0.28);
+  .runepinne .cut,
+  .smidd-jern .cut {
+    font: 400 0.8rem/1 var(--rune);
+    white-space: nowrap;
+  }
+
+  /* Hammered iron, lit from the top left, in a capsule; the gold serpents' backs run along its long edges between
+     the two ends the ornament draws, and the runes and the bars are gold beaten into the iron. */
+  .smidd-jern {
+    --end: calc(1.5rem * 84 / 58);
+    --edge: calc(1.5rem * 4 / 58);
+    --back: calc(1.5rem * 2.4 / 58);
+    position: relative;
+    padding-inline: 0.7rem;
     border-radius: 999px;
-    background: linear-gradient(rgb(122 95 90 / 0.55), rgb(35 42 59 / 0.75));
-    color: rgb(235 235 245 / 0.45);
+    background:
+      radial-gradient(circle at 22% 35%, rgb(255 255 255 / 0.05), transparent 18%),
+      radial-gradient(circle at 48% 70%, rgb(0 0 0 / 0.18), transparent 16%),
+      radial-gradient(circle at 70% 30%, rgb(255 255 255 / 0.04), transparent 14%),
+      linear-gradient(#2f2e2c, #201f1d 55%, #181716);
+    /* The dark outline is a shadow, not a border, so the ornament's ends and the backs between them share one
+       box. */
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.75), inset 0 1px rgb(240 238 230 / 0.2), inset 0 -1px rgb(0 0 0 / 0.6);
+    color: #d3a349;
   }
 
-  .system .cut,
-  .system .chisel {
-    color: #3b93ff;
-    background-color: #3b93ff;
+  .smidd-jern::before {
+    content: '';
+    position: absolute;
+    inset: var(--edge) var(--end);
+    border-block: var(--back) solid #efc471;
+    border-bottom-color: #c99a45;
   }
 
-  .system .cut {
-    background: none;
+  .smidd-jern .cut {
+    color: var(--gold-hi);
+  }
+
+  /* The bars still to come stop short of the right-hand end, as in the pill. */
+  .smidd-jern .ahead {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .smidd-jern .chisel {
+    width: 1.5px;
+    background: #ffe2a0;
+    box-shadow: 0 0 4px 1px rgb(240 198 116 / 0.45);
   }
 
   .rund {
