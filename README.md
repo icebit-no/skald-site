@@ -53,7 +53,7 @@ with the `.ts` extension.
 | The sections, in the page's order | `src/components/`: `How`, `Points`, `Models`, `Agents`, `Note`, `Install`, `Saga`, `Footer` |
 | «Slik verkar det»: one take, drawn | `src/components/How.astro` and `Scene.astro`, `src/styles/how.css`; its words are `howSteps` and `howScene` in `src/i18n/ui.ts` |
 | The three points | `src/components/Points.astro`; `points` in `src/i18n/ui.ts` |
-| The picture of the three systems and the line about the themes | `src/components/Systems.astro`, `Clip.astro` and `Themes.astro`; the macOS and Windows clips in `src/media/`, found by `src/clips.ts`; how it was made in `scripts/capture/` |
+| The picture of the three systems and the line about the themes | `src/components/Systems.astro`, `Clip.astro` and `Themes.astro`; the macOS, Windows and Omarchy clips in `src/media/`, found by `src/clips.ts`; how they were made in `scripts/capture/` |
 | Thomas's note, «Frå Thomas» | `note` and `buyMeACoffeeUrl` in `src/i18n/ui.ts`, `src/components/Note.astro` and `Carving.astro`; not built while the note is empty |
 | The download button and the install commands | `src/downloads.ts`: the release they follow, its file for each system, the packages and whether each is there yet; the fixtures in `src/fixtures/` |
 | Fonts | `src/fonts/`: Eczar, Alegreya Sans, Noto Sans Runic and IBM Plex Mono as WOFF2 (Latin, and the Runic block), each with its `OFL-*.txt` |
@@ -123,15 +123,15 @@ nothing else.
   with the PC's blue accent colour, over the part of the picture it was recorded on, whose edges fade into the
   desktop drawn around it. The clip's files are named as the macOS ones, `system-windows-…`, and the picture is
   `windows-desk.webp`.
-- **Omarchy is a drawing**, in CSS, after the description in Skald's `docs/design.md`, Overlay: the box with a
-  2 px border in the theme's accent over the theme's background at 92 % (D-87). It is to be replaced by a real
-  capture: a clip 944 × 200 px with the pill centred, saved as `system-omarchy-nn.avif`, `system-omarchy-nn.webp`
-  and `system-omarchy-nn-still.webp` (and `-nb`, or without the language when it is the same in both), and shown
-  in its pane through `Clip.astro` as the other clips are. Until then, a change to D-87 in Skald is a change to the
-  drawing here. The desktops around the three pills, the dock, the taskbar and the tiles, are drawings.
+- **Omarchy** is Skald's own pill too: a clip of System on Omarchy (D-87), the box in Omarchy's default theme Tokyo
+  Night with its font and its square corners, three files for each language as for macOS. It stands over the lower
+  of three tiled terminals, on the terminal's empty ground, which is the theme's background, the colour the clip was
+  recorded over; its edges fade into that ground.
+
+The desktops around the three pills, the dock, the taskbar and the tiles, are drawings.
 
 Under the picture, three small drawings of the pill (Runepinne, System, Rund) stand beside a sentence that says
-Skald can look like the system or like one of the themes it comes with, and names Skald's five themes.
+Skald can look like the system or like one of the themes it comes with.
 
 The macOS clip is recorded from Skald's `skald-overlay` capture example on a Mac, over a backdrop window so nothing
 else on the screen is in it (`scripts/capture/`). Liquid Glass shows what is behind it, so the backdrop is a dusk
@@ -164,6 +164,23 @@ $env:SKALD_TARGET = 'C:\path\to\skald-copy\target'; $env:PYTHON = 'C:\path\to\py
 scripts\capture\takes.ps1 $env:TEMP\skald-takes        # CROP in take.ps1 for another screen
 & $env:PYTHON -I scripts\capture\compose.py $env:TEMP\skald-takes system-windows
 scripts\capture\encode.ps1 $env:TEMP\skald-takes       # into src/media/
+```
+
+The Omarchy clip is recorded from the same example on Omarchy, with Hyprland's blur for the `skald` layer as Skald's
+`packaging/linux` gives it. The box is its theme's background at 92 %, so the backdrop is that background, plain:
+`omarchy.sh` fills the screen with it, sets the display to scale 2 for the takes so the clip is twice the size it is
+drawn at, finds the pill's layer with `hyprctl`, records it with gpu-screen-recorder and puts the scale back. Then it
+composes and encodes the takes as for macOS, with FFmpeg's libwebp in place of img2webp and cwebp. In a copy of Skald,
+on Omarchy with the theme Tokyo Night:
+
+```sh
+# In the copy of Skald: the capture example, which on Linux takes Omarchy's theme as Skald does.
+git apply /path/to/skald-site/scripts/capture/skald-capture.patch
+git apply /path/to/skald-site/scripts/capture/skald-capture-omarchy.patch
+cargo build --release -p skald-overlay --example capture
+
+# In skald-site: records, composes and encodes into src/media/.
+SKALD_TARGET=/path/to/skald-copy/target scripts/capture/omarchy.sh /tmp/skald-takes
 ```
 
 ## Thomas's note

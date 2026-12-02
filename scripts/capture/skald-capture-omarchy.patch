@@ -1,0 +1,21 @@
+diff --git a/crates/skald-overlay/examples/capture.rs b/crates/skald-overlay/examples/capture.rs
+index d2cb4bc..d330e18 100644
+--- a/crates/skald-overlay/examples/capture.rs
++++ b/crates/skald-overlay/examples/capture.rs
+@@ -37,6 +37,16 @@ fn main() {
+         if nynorsk {
+             overlay.borrow_mut().set_language(Language::Nynorsk, cx);
+         }
++        // On Linux, System takes Omarchy's current theme as the app does (examples/states.rs).
++        #[cfg(target_os = "linux")]
++        {
++            use skald_core::omarchy::{self, Watch};
++            let desktop = omarchy::current_dir(&skald_core::paths::Env::from_process())
++                .map(Watch::new)
++                .and_then(|watch| watch.theme().copied());
++            println!("omarchy {}", if desktop.is_some() { "theme" } else { "none" });
++            overlay.borrow_mut().set_desktop_theme(desktop, cx);
++        }
+         let text = text.clone();
+         cx.spawn(async move |cx| {
+             cx.background_executor().timer(delay).await;

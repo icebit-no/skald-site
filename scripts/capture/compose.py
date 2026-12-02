@@ -1,12 +1,12 @@
-# Turns the lossless takes of System on macOS (takes.sh) or Windows (takes.ps1) into frames for encode.sh or encode.ps1:
-# the pill alone over its backdrop, 30 frames a second, and a still of each take, the moment after the text has arrived.
-# Each loop starts a second into the take, so its first frame, which a browser that does not animate shows, has the
-# pill on it.
+# Turns the lossless takes of System on macOS (takes.sh), Windows (takes.ps1) or Omarchy (omarchy.sh) into frames
+# for encoding: the pill alone over its backdrop, 30 frames a second, and a still of each take, the moment after the
+# text has arrived. Each loop starts a second into the take, so its first frame, which a browser that does not
+# animate shows, has the pill on it.
 #
 #   python3 -I scripts/capture/compose.py <work dir> [takes]
 #
 # <takes> is the takes' name before the language: system for the macOS takes (takes.sh), system-windows for the
-# Windows ones (takes.ps1).
+# Windows ones (takes.ps1), system-omarchy for Omarchy's (omarchy.sh).
 #
 # Needs Pillow and NumPy.
 import os
