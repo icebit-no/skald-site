@@ -7,14 +7,15 @@ import { how } from '../../sketch/texts';
 interface Props {
   mode?: 'loop' | 'scroll';
   class?: string;
+  steps?: { heading: string; text: string }[];
 }
 
-const { mode, class: className } = Astro.props;
+const { mode, class: className, steps = how.steps } = Astro.props;
 ---
 
 <ol class:list={['how-steps', className]} data-mode={mode}>
   {
-    how.steps.map((step) => (
+    steps.map((step) => (
       <li class="t">
         <strong class="t">{step.heading}</strong>
         <span>{step.text}</span>

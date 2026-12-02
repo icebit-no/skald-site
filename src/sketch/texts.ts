@@ -139,6 +139,38 @@ export const modelBadges = {
   spelledOut: { 'NB-Whisper Large': 'Standard i Skald', 'NB-ASR Bokfink': 'Beta', 'Nordlyd 1.7B': 'Tidleg utgåve' },
 } satisfies Record<string, Record<string, string>>;
 
+/**
+ * Sketch A's own texts. None of them says «overlegget»: Skald itself is named. The themes are the ones Skald comes
+ * with (docs/design.md in icebit-no/skald, Overlay): Runepinne, Smidd jern, Rund, System and Usynleg.
+ */
+export const sketchA = {
+  steps: [
+    { heading: 'Hald inne tasten', text: 'Skald kjem fram nedst på skjermen.' },
+    { heading: 'Snakk', text: 'Du ser tida og lyden medan du snakkar.' },
+    { heading: 'Slepp', text: 'Talemodellen skriv, på di eiga maskin.' },
+    { heading: 'Teksten står der', text: 'Han blir sett inn der markøren er.' },
+  ],
+  sceneAlt:
+    'Teikning: Du held inne ein tast, og Skald, ein pinne av mørk eik, kjem fram under eit tekstfelt som byrjar med «Hei Kari,». Medan du snakkar, viser pinnen ein raud prikk, tida og lydstolpar. Når du slepp, går ein meissel over stolpane, som blir til runer, og setninga «Kan du sende meg notata frå møtet i går? Eg ser på dei før lunsj.» står i tekstfeltet der markøren var.',
+  points: [
+    local,
+    sellingPoints.numbers[1],
+    {
+      heading: 'Mac, Windows og Linux',
+      text: 'Skald er laga for macOS, Windows og Linux, og kan sjå ut som resten av maskina: Liquid Glass på macOS 26, akryl på Windows 11 og temaet ditt på Omarchy.',
+    },
+  ] satisfies SellingPoint[],
+  pictureAlt:
+    'Bilete delt i tre med skrå liner: Skald nedst på skjermen i macOS, i Windows 11 og i Omarchy, kvar stad i utsjånaden til systemet.',
+  pictureCaption:
+    'Temaet System på kvart system: ein kapsel i Liquid Glass på macOS 26, eit flyout-vindauge i akryl på Windows 11 og ein boks i temaet ditt på Omarchy.',
+  themes:
+    'Skald kan sjå ut som systemet ditt, anten det er macOS, Windows eller Omarchy, eller som eitt av temaa som følgjer med. Runepinne og Smidd jern er vikinginspirerte. Det finst andre òg: Rund er heilt enkel, og Usynleg viser ingenting.',
+  /** What `skald config get|set` reaches, in the commands of «For KI-agentar». */
+  configCommand: 'Tasten, bokmål eller nynorsk, temaet, lydar og meir',
+  carvingAlt: 'Helleristning: ein mann med hammar og meissel høgg ei rune i ein stein.',
+};
+
 export const note = {
   heading: 'Frå Thomas',
   placeholder: 'Thomas skriv dette',

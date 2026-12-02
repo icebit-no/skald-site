@@ -4,13 +4,13 @@ export const variants = [
   {
     id: 'a',
     name: 'Vis det først',
-    note: '«Slik verkar det» står rett under heroen, teikna og i rørsle utan at du gjer noko. Så kjem dei tre punkta, med biletet av dei tre systema som ein del av same bolken.',
+    note: 'Vald av Thomas, og oppdatert i runde 2. «Slik verkar det» står rett under heroen, teikna og i rørsle utan at du gjer noko. Så kjem dei tre punkta, med biletet av dei tre systema som ein del av same bolken. Ordet «overlegget» er borte frå teksten, og «Frå Thomas» har fått ei helleristning.',
     order: ['Hero', 'Slik verkar det', 'Tre punkt, systembiletet og utsjånadene', 'Talemodellane', 'For KI-agentar', 'Frå Thomas', 'Installer', 'Sagaen'],
     hero: 'Taglina er overskrift. Ei gul line over henne seier kva Skald er.',
-    how: 'Teikna scene (HTML og CSS) som går av seg sjølv: tast, overlegg, tekstfelt. Dei fire stega lyser opp i takt.',
+    how: 'Teikna scene (HTML og CSS) som går av seg sjølv: tast, runepinne, tekstfelt. Dei fire stega lyser opp i takt.',
     points: 'Begge tala i punktet: 6,6 mot 10,4 feil per 100 ord.',
-    platforms: 'I breidda til teksten, under dei tre punkta.',
-    themes: 'Ei setning og tre små teikningar: Runepinne, System, Rund.',
+    platforms: 'I breidda til teksten, under dei tre punkta. Kvart felt fyller heilt ut til snittet.',
+    themes: 'Tre små teikningar (Runepinne, System, Rund) og ei setning: som systemet ditt, eller eitt av temaa som følgjer med.',
     badges: 'Standard · Beta · Preview',
   },
   {

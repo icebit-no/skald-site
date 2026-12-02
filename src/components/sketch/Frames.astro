@@ -4,12 +4,17 @@
 import Scene from './Scene.astro';
 import { how } from '../../sketch/texts';
 
+interface Props {
+  steps?: { heading: string; text: string }[];
+}
+
+const { steps = how.steps } = Astro.props;
 const modes = ['hold', 'speak', 'release', 'done'] as const;
 ---
 
 <ol class="how-frames">
   {
-    how.steps.map((step, i) => (
+    steps.map((step, i) => (
       <li>
         <Scene mode={modes[i]} />
         <p>

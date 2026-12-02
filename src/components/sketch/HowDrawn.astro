@@ -6,6 +6,13 @@ import Steps from './Steps.astro';
 import Frames from './Frames.astro';
 import { toRunes } from '../../runes';
 import { how } from '../../sketch/texts';
+
+interface Props {
+  steps?: { heading: string; text: string }[];
+  alt?: string;
+}
+
+const { steps = how.steps, alt = how.sceneAlt } = Astro.props;
 ---
 
 <section class="section" id="slik" aria-labelledby="how-heading">
@@ -16,10 +23,10 @@ import { how } from '../../sketch/texts';
       <p class="lead">{how.lead}</p>
     </div>
     <div class="stage">
-      <Scene mode="loop" alt={how.sceneAlt} />
+      <Scene mode="loop" alt={alt} />
     </div>
-    <Steps mode="loop" class="row" />
-    <Frames />
+    <Steps mode="loop" class="row" steps={steps} />
+    <Frames steps={steps} />
   </div>
 </section>
 

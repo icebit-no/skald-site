@@ -5,9 +5,13 @@ import { t } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
+  /** Another description of `skald config get|set` than the front page's, for a sketch page. */
+  configCommand?: string;
 }
 
 const text = t(Astro.props.lang);
+const { configCommand } = Astro.props;
+const commands = text.commands.map(([command, does]) => [command, command.startsWith('skald config') && configCommand ? configCommand : does]);
 ---
 
 <section class="section" id="agent" aria-labelledby="agents-heading">
@@ -35,7 +39,7 @@ const text = t(Astro.props.lang);
     <h3 class="commands-heading">{text.commandsCaption}</h3>
     <dl class="commands">
       {
-        text.commands.map(([command, does]) => (
+        commands.map(([command, does]) => (
           <div>
             <dt>
               <code>{command}</code>

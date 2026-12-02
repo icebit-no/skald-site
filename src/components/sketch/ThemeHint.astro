@@ -6,9 +6,10 @@ import { themeHint as text } from '../../sketch/texts';
 
 interface Props {
   pictures?: boolean;
+  sentence?: string;
 }
 
-const { pictures = false } = Astro.props;
+const { pictures = false, sentence = text.text } = Astro.props;
 const looks = ['runepinne', 'system', 'rund'] as const;
 const bars = Array.from({ length: 9 });
 ---
@@ -30,7 +31,7 @@ const bars = Array.from({ length: 9 });
       </ul>
     )
   }
-  <p>{text.text}</p>
+  <p>{sentence}</p>
 </div>
 
 <style>

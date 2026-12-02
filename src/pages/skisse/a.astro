@@ -12,23 +12,23 @@ import SellingPoints from '../../components/sketch/SellingPoints.astro';
 import Platforms from '../../components/sketch/Platforms.astro';
 import ThemeHint from '../../components/sketch/ThemeHint.astro';
 import NotePlaceholder from '../../components/sketch/NotePlaceholder.astro';
-import { heroCopies, modelBadges, modelsIntro, platformPicture, sellingPoints } from '../../sketch/texts';
+import { heroCopies, modelBadges, modelsIntro, sketchA } from '../../sketch/texts';
 ---
 
 <Base lang="nn" path="/skisse/a" title="Skisse A – Skald" description="Skisse A av framsida til Skald." noindex hasLanguages={false}>
   <SketchMark current="a" />
   <Hero lang="nn" copy={heroCopies.kicker} />
-  <HowDrawn />
-  <SellingPoints points={sellingPoints.numbers}>
+  <HowDrawn steps={sketchA.steps} alt={sketchA.sceneAlt} />
+  <SellingPoints points={sketchA.points}>
     <figure class="systems">
-      <Platforms />
-      <figcaption>{platformPicture.caption}</figcaption>
+      <Platforms alt={sketchA.pictureAlt} />
+      <figcaption>{sketchA.pictureCaption}</figcaption>
     </figure>
-    <ThemeHint pictures />
+    <ThemeHint pictures sentence={sketchA.themes} />
   </SellingPoints>
   <Models lang="nn" intro={modelsIntro} badges={modelBadges.short} />
-  <Agents lang="nn" />
-  <NotePlaceholder />
+  <Agents lang="nn" configCommand={sketchA.configCommand} />
+  <NotePlaceholder carvingAlt={sketchA.carvingAlt} />
   <Install lang="nn" />
   <Saga lang="nn" />
 </Base>

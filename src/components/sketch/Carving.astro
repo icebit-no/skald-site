@@ -1,0 +1,51 @@
+---
+// The figure beside «Frå Thomas», in the manner of the rock carvings at Alta and Tanum: a man drawn almost as a
+// stick figure, with a hammer and a chisel, cutting a rune into a standing stone. It says that a person wrote the
+// note. The rune is ᚨ, the icon's, in the icon's ochre. Drawn as the wordmark is (docs/design.md in
+// icebit-no/skald, Identity): strokes only, mitre joins, a stroke that meets another has a butt cap and ends on
+// its centre line, and free ends are square.
+interface Props {
+  alt: string;
+}
+
+const { alt } = Astro.props;
+---
+
+<svg class="carving" viewBox="0 0 220 250" role="img" aria-label={alt}>
+  <g fill="none" stroke-linejoin="miter" stroke-miterlimit="6">
+    <path class="stone" stroke-linecap="butt" d="M138 236 L142 92 L160 66 L190 78 L198 236 Z"></path>
+    <g class="rune">
+      <path stroke-linecap="square" d="M160 114 V206"></path>
+      <path stroke-linecap="butt" d="M160 116 L178 134 M160 142 L178 160"></path>
+    </g>
+    <g class="man">
+      <path stroke-linecap="butt" d="M70 22 L86 54 L70 72 L54 54 Z"></path>
+      <path stroke-linecap="butt" d="M70 72 V152"></path>
+      <path stroke-linecap="square" d="M48 230 L70 152 L92 230"></path>
+      <path stroke-linecap="butt" d="M70 98 L38 106 L22 70"></path>
+      <path stroke-linecap="square" d="M9 76 L35 64"></path>
+      <path stroke-linecap="butt" d="M70 98 L98 120 L124 104 L141.5 110"></path>
+    </g>
+  </g>
+</svg>
+
+<style>
+  .carving {
+    display: block;
+    height: auto;
+    stroke-width: 9;
+  }
+
+  .stone {
+    stroke: var(--ash);
+  }
+
+  .rune {
+    stroke: var(--ochre-hi);
+    stroke-width: 8;
+  }
+
+  .man {
+    stroke: var(--bone);
+  }
+</style>
