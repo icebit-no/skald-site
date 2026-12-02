@@ -1,5 +1,5 @@
 ---
-// «Frå Thomas»: Thomas's own note, as plain paragraphs signed with his name, a place and a date, and a rock-carving
+// «Frå Thomas»: Thomas's own note, as plain paragraphs signed with his name and the date, and a rock-carving
 // figure beside it that says a person wrote it. Its text is `note` in src/i18n/ui.ts; while it has no paragraphs the
 // section is not built, the figure with it. Under the note is a plain link to Thomas's page on Buy Me a Coffee,
 // once that page's address is set.
@@ -13,7 +13,7 @@ interface Props {
 }
 
 const text = t(Astro.props.lang);
-const { paragraphs, name, place, date } = text.note;
+const { paragraphs, name, date, lang: noteLang } = text.note;
 ---
 
 {
@@ -23,12 +23,12 @@ const { paragraphs, name, place, date } = text.note;
         <span class="runes" aria-hidden="true">{toRunes(text.noteHeading)}</span>
         <h2 class="section-heading" id="note-heading">{text.noteHeading}</h2>
         <div class="sheet">
-          <div class="letter">
+          <div class="letter" lang={noteLang === Astro.props.lang ? undefined : noteLang}>
             {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
             <p class="signature">
               <span class="name">{name}</span>
               <span class="where">
-                {place}, <time datetime={date}>{formatDate(new Date(`${date}T12:00:00Z`))}</time>
+                <time datetime={date}>{formatDate(new Date(`${date}T12:00:00Z`))}</time>
               </span>
             </p>
             {buyMeACoffeeUrl && (

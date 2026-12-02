@@ -2,6 +2,21 @@ import type { Lang } from './languages';
 
 // Every text a visitor reads, in nynorsk and in bokmål with the same keys. The hero's words are Skald's
 // docs/design.md, section Site, as the hero sketch has them in both languages.
+
+// Thomas's own note, as he wrote it in nynorsk on 2026-12-02: both pages show it in his words, the bokmål page too,
+// marked as nynorsk. Plain paragraphs, one string each, signed with his name and the date (YYYY-MM-DD). The section
+// is not shown while `paragraphs` is empty.
+const thomasNote = {
+  lang: 'nn' as Lang,
+  paragraphs: [
+    'Skald vart til for å løyse mitt eige behov, å tolke nynorsk tale med diverse innslag av utviklar-engelsk til tekst så riktig som mogleg. På tvers av alle plattformane eg er på i dag (macOS, Windows, Linux), med minst mogleg oppsett og knot, og 100% lokalt.',
+    'I starten testa eg ut forskjellige applikasjonar, plugins og diverse. Der er fleire gode alternativ, men mange er knotete å sette opp, fungerer berre på ein plattform, eller klarer ikkje å forstå mi personlege blanding av nynorsk og utviklar-engelsk. Undervegs så oppdaga eg talemodellane til Nasjonalbiblioteket, og dei gav gode resultat til mitt bruk. Nasjonalbiblioteket AI Lab jobbar aktivt med desse modellane, og det vert spennande å følge med på arbeidet deira framover.',
+    'Skald er laga 100% med AI (Claude Code). Talemodellane er utvikla av Nasjonalbiblioteket AI Lab.',
+    'Skald er gratis og blir verande gratis. Men eg seier aldri nei til ein kopp kaffi 😉☕️',
+  ],
+  name: 'Thomas Seljen Tvedt',
+  date: '2026-12-02',
+};
 const nn = {
   title: 'Skald – Du snakkar. Skalden skriv.',
   description:
@@ -45,7 +60,7 @@ const nn = {
     'Temaet System på kvart system: ein kapsel i Liquid Glass på macOS 26, eit flyout-vindauge i akryl på Windows 11 og ein boks i temaet ditt på Omarchy.',
   // The themes are the five Skald comes with (docs/design.md in icebit-no/skald, Overlay).
   themesText:
-    'Skald kan sjå ut som systemet ditt, anten det er macOS, Windows eller Omarchy, eller som eitt av temaa som følgjer med. Runepinne og Smidd jern er vikinginspirerte. Det finst andre òg: Rund er heilt enkel, og Usynleg viser ingenting.',
+    'Skald kan sjå ut som systemet ditt, anten det er macOS, Windows eller Omarchy, eller som eitt av temaa som følgjer med.',
 
   howHeading: 'Slik verkar det',
   howIntro: 'Hald inne ein tast, snakk og slepp. Teksten blir sett inn der markøren er.',
@@ -107,15 +122,7 @@ const nn = {
   ],
 
   noteHeading: 'Frå Thomas',
-  // Thomas's own note: why he made Skald, that all of it (code, site, texts) was made with AI, that it is open
-  // source. Plain paragraphs, one string each; the signature is his name, a place and the date (YYYY-MM-DD). The
-  // section is not shown while `paragraphs` is empty. Write nb's the same way, with as many paragraphs.
-  note: {
-    paragraphs: [] as string[],
-    name: '',
-    place: '',
-    date: '',
-  },
+  note: thomasNote,
   noteCarvingAlt: 'Helleristning: ein mann med hammar og meissel høgg ei rune i ein stein.',
   noteCoffee: 'Spander ein kaffi',
 
@@ -195,7 +202,7 @@ const nb: Texts = {
   systemsCaption:
     'Temaet System på hvert system: en kapsel i Liquid Glass på macOS 26, et flyout-vindu i akryl på Windows 11 og en boks i temaet ditt på Omarchy.',
   themesText:
-    'Skald kan se ut som systemet ditt, enten det er macOS, Windows eller Omarchy, eller som et av temaene som følger med. Runepinne og Smidd jern er vikinginspirerte. Det finnes andre også: Rund er helt enkel, og Usynlig viser ingenting.',
+    'Skald kan se ut som systemet ditt, enten det er macOS, Windows eller Omarchy, eller som et av temaene som følger med.',
 
   howHeading: 'Slik virker det',
   howIntro: 'Hold inne en tast, snakk og slipp. Teksten settes inn der markøren er.',
@@ -255,13 +262,7 @@ const nb: Texts = {
   ],
 
   noteHeading: 'Fra Thomas',
-  // Thomas's note in bokmål, the same paragraphs as nn's; see nn.note.
-  note: {
-    paragraphs: [],
-    name: '',
-    place: '',
-    date: '',
-  },
+  note: thomasNote,
   noteCarvingAlt: 'Helleristning: en mann med hammer og meisel hugger en rune i en stein.',
   noteCoffee: 'Spander en kaffi',
 
