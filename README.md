@@ -53,7 +53,7 @@ with the `.ts` extension.
 | The sections, in the page's order | `src/components/`: `How`, `Points`, `Models`, `Agents`, `Note`, `Install`, `Saga`, `Footer` |
 | «Slik verkar det»: one take, drawn | `src/components/How.astro` and `Scene.astro`, `src/styles/how.css`; its words are `howSteps` and `howScene` in `src/i18n/ui.ts` |
 | The three points | `src/components/Points.astro`; `points` in `src/i18n/ui.ts` |
-| The picture of the three systems and the line about the themes | `src/components/Systems.astro`, `Clip.astro` and `Themes.astro`; the macOS and Omarchy clips in `src/media/`, found by `src/clips.ts`; how they were made in `scripts/capture/` |
+| The picture of the three systems and the line about the themes | `src/components/Systems.astro`, `Clip.astro` and `Themes.astro`; the macOS, Windows and Omarchy clips in `src/media/`, found by `src/clips.ts`; how they were made in `scripts/capture/` |
 | Thomas's note, «Frå Thomas» | `note` and `buyMeACoffeeUrl` in `src/i18n/ui.ts`, `src/components/Note.astro` and `Carving.astro`; not built while the note is empty |
 | The download button and the install commands | `src/downloads.ts`: the release they follow, its file for each system, the packages and whether each is there yet; the fixtures in `src/fixtures/` |
 | Fonts | `src/fonts/`: Eczar, Alegreya Sans, Noto Sans Runic and IBM Plex Mono as WOFF2 (Latin, and the Runic block), each with its `OFL-*.txt` |
@@ -119,20 +119,19 @@ nothing else.
   with macOS's default blue, over the picture it was recorded on. The clip is three files for each language in
   `src/media/`: an animated AVIF, an animated WebP for browsers without animated AVIF, and a still WebP; a
   `<picture>` picks the still when reduced motion is asked for.
+- **Windows 11** is Skald's own pill too: a clip of System on Windows 11, a flyout in acrylic (D-92), in dark mode
+  with the PC's blue accent colour, over the part of the picture it was recorded on, whose edges fade into the
+  desktop drawn around it. The clip's files are named as the macOS ones, `system-windows-…`, and the picture is
+  `windows-desk.webp`.
 - **Omarchy** is Skald's own pill too: a clip of System on Omarchy (D-87), the box in Omarchy's default theme Tokyo
   Night with its font and its square corners, three files for each language as for macOS. It stands over the lower
   of three tiled terminals, on the terminal's empty ground, which is the theme's background, the colour the clip was
   recorded over; its edges fade into that ground.
-- **Windows 11 is a drawing**, in CSS, after the description in Skald's `docs/design.md`, Overlay: the flyout in
-  acrylic with 8 px corners, a hairline stroke, Fluent's red dot, the key as a key cap and the bars in the accent
-  colour (D-92). The desktops around all three pills are drawings too. The Windows pill is to be replaced by a real
-  capture: a clip recorded on Windows 11, 944 × 200 px with the pill centred, saved as `system-windows-nn.avif`,
-  `system-windows-nn.webp` and `system-windows-nn-still.webp` (and `-nb`, or without the language when it is the same
-  in both), and shown in its pane through `Clip.astro` as the macOS and Omarchy clips are. Until then, a change to
-  D-92 in Skald is a change to the drawing here; a change to D-87 or D-93 means recording that clip again.
+
+The desktops around the three pills, the dock, the taskbar and the tiles, are drawings.
 
 Under the picture, three small drawings of the pill (Runepinne, System, Rund) stand beside a sentence that says
-Skald can look like the system or like one of the themes it comes with, and names Skald's five themes.
+Skald can look like the system or like one of the themes it comes with.
 
 The macOS clip is recorded from Skald's `skald-overlay` capture example on a Mac, over a backdrop window so nothing
 else on the screen is in it (`scripts/capture/`). Liquid Glass shows what is behind it, so the backdrop is a dusk
@@ -151,6 +150,21 @@ scripts/capture/encode.sh /tmp/skald-takes   # into src/media/
 ```
 
 `take.sh` records a single take, and `takes.sh` shows its arguments.
+
+The Windows clip is made the same way on a Windows 11 PC, in PowerShell, by `take.ps1`, `takes.ps1` and
+`encode.ps1`. Acrylic blurs and tints what is behind it, so the backdrop is a dark desktop with a blue bloom that
+`backdrop-windows.py` draws for the whole screen, shown by `backdrop.ps1`. The takes were made on a 3840 × 2160
+screen set to 200 %, so the pill is drawn at 2× as on the Mac, with Windows in dark mode. They are recorded with
+ffmpeg's `gdigrab`, because `ddagrab` hands over the screen brighter than the windows drew it. You need ffmpeg with
+SVT-AV1, libwebp and a Python with Pillow and NumPy:
+
+```powershell
+# In the copy of Skald, as above: git apply …\skald-capture.patch; cargo build --release -p skald-overlay --example capture
+$env:SKALD_TARGET = 'C:\path\to\skald-copy\target'; $env:PYTHON = 'C:\path\to\python.exe'
+scripts\capture\takes.ps1 $env:TEMP\skald-takes        # CROP in take.ps1 for another screen
+& $env:PYTHON -I scripts\capture\compose.py $env:TEMP\skald-takes system-windows
+scripts\capture\encode.ps1 $env:TEMP\skald-takes       # into src/media/
+```
 
 The Omarchy clip is recorded from the same example on Omarchy, with Hyprland's blur for the `skald` layer as Skald's
 `packaging/linux` gives it. The box is its theme's background at 92 %, so the backdrop is that background, plain:

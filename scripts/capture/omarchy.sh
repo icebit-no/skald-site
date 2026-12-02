@@ -88,7 +88,7 @@ take system-omarchy-nb --speak 2600 --late 800 --tail 1500 --text "Jeg kommer li
 restore
 trap - EXIT
 
-"$python" -I "$here/compose.py" "$work" system-omarchy-nn system-omarchy-nb
+"$python" -I "$here/compose.py" "$work" system-omarchy
 
 # As encode.sh does for macOS, with FFmpeg's libwebp in place of img2webp and cwebp.
 export SVT_LOG=1
