@@ -1,0 +1,142 @@
+diff --git a/crates/skald-overlay/examples/capture.rs b/crates/skald-overlay/examples/capture.rs
+new file mode 100644
+index 0000000..d2cb4bc
+--- /dev/null
++++ b/crates/skald-overlay/examples/capture.rs
+@@ -0,0 +1,94 @@
++//! Capture copy only (not part of Skald): one take in one theme, for the site's clips. Waits `--delay`
++//! ms, then records for `--speak` ms with speech-like levels, releases, sends the text `--late` ms later,
++//! waits for the pill to leave and ends. Same calls as examples/states.rs.
++
++use std::cell::RefCell;
++use std::rc::Rc;
++use std::time::{Duration, Instant};
++
++use gpui_kit::{ActivationPolicy, App, AsyncApp, QuitMode};
++use skald_core::config::{Language, OverlayTheme};
++use skald_overlay::{Motion, Overlay};
++
++fn arg(arguments: &[String], name: &str) -> Option<String> {
++    arguments.iter().position(|a| a == name).and_then(|at| arguments.get(at + 1)).cloned()
++}
++
++fn main() {
++    let arguments: Vec<String> = std::env::args().collect();
++    let theme = OverlayTheme::from(arg(&arguments, "--theme").unwrap_or_else(|| "runepinne".into()));
++    let still = arguments.iter().any(|a| a == "--still");
++    let nynorsk = arguments.iter().any(|a| a == "--nynorsk");
++    let text = arg(&arguments, "--text").unwrap_or_else(|| "Hei.".into());
++    let ms = |name: &str, default: u64| Duration::from_millis(arg(&arguments, name).and_then(|v| v.parse().ok()).unwrap_or(default));
++    let delay = ms("--delay", 1500);
++    let speak_for = ms("--speak", 3400);
++    let late = ms("--late", 300);
++    let tail = ms("--tail", 1800);
++    let seed: u32 = arg(&arguments, "--seed").and_then(|v| v.parse().ok()).unwrap_or(0);
++
++    let application = gpui_kit::application().with_quit_mode(QuitMode::Explicit);
++    application.run(move |cx: &mut App| {
++        cx.set_activation_policy(ActivationPolicy::Accessory);
++        let overlay = Rc::new(RefCell::new(Overlay::new(&theme, cx)));
++        if still {
++            overlay.borrow_mut().set_motion(Some(Motion::Reduced), cx);
++        }
++        if nynorsk {
++            overlay.borrow_mut().set_language(Language::Nynorsk, cx);
++        }
++        let text = text.clone();
++        cx.spawn(async move |cx| {
++            cx.background_executor().timer(delay).await;
++            let start = Instant::now();
++            println!("record {:?}", start.elapsed());
++            cx.update(|cx| overlay.borrow_mut().record(cx));
++            speak(&overlay, cx, speak_for, seed).await;
++            println!("release {:?}", start.elapsed());
++            cx.update(|cx| overlay.borrow_mut().release(cx));
++            cx.background_executor().timer(late).await;
++            println!("inserted {:?}", start.elapsed());
++            cx.update(|cx| overlay.borrow_mut().inserted(&text, cx));
++            cx.background_executor().timer(tail).await;
++            println!("end {:?}", start.elapsed());
++            cx.update(|cx| cx.quit());
++        })
++        .detach();
++    });
++}
++
++async fn speak(overlay: &Rc<RefCell<Overlay>>, cx: &mut AsyncApp, length: Duration, seed: u32) {
++    let start = Instant::now();
++    let mut reading = 0u32;
++    while start.elapsed() < length {
++        let level = speech(reading + seed * 97);
++        let dbfs = -60.0 + 45.0 * level;
++        cx.update(|cx| overlay.borrow_mut().level(dbfs, cx));
++        reading += 1;
++        cx.background_executor().timer(Duration::from_millis(60)).await;
++    }
++}
++
++fn speech(index: u32) -> f32 {
++    let t = index as f32 * 0.06;
++    let phrase = smooth(((noise(t * 0.6, 5) - 0.25) * 4.0).clamp(0.0, 1.0));
++    let syllable = smooth(((noise(t * 3.6, 9) - 0.2) * 1.7).clamp(0.0, 1.0));
++    let fine = noise(t * 11.0, 2);
++    (phrase * (0.06 + 1.25 * syllable * syllable * (0.45 + 0.75 * fine)) + 0.015).clamp(0.0, 1.0)
++}
++
++fn noise(x: f32, seed: u32) -> f32 {
++    let lattice = |i: i32| {
++        let mut h = (i as u32).wrapping_mul(374_761_393) ^ seed.wrapping_mul(1_442_695_041);
++        h = (h ^ (h >> 13)).wrapping_mul(1_274_126_177);
++        (h ^ (h >> 16)) as f32 / u32::MAX as f32
++    };
++    let i = x.floor();
++    let f = x - i;
++    let (a, b) = (lattice(i as i32), lattice(i as i32 + 1));
++    a + (b - a) * smooth(f)
++}
++
++fn smooth(t: f32) -> f32 {
++    t * t * (3.0 - 2.0 * t)
++}
+diff --git a/crates/skald-overlay/src/native.rs b/crates/skald-overlay/src/native.rs
+index 6d47482..7e3959f 100644
+--- a/crates/skald-overlay/src/native.rs
++++ b/crates/skald-overlay/src/native.rs
+@@ -120,6 +120,10 @@ mod macos {
+ 
+     /// The screen with the window that has keyboard focus, where the text will land.
+     pub(crate) fn active_display() -> Option<u64> {
++        // Capture copy only: put the pill on the display named here.
++        if let Some(id) = std::env::var("SKALD_CAPTURE_DISPLAY").ok().and_then(|id| id.parse().ok()) {
++            return Some(id);
++        }
+         let main_thread = MainThreadMarker::new()?;
+         let screen = NSScreen::mainScreen(main_thread)?;
+         let number = screen
+diff --git a/crates/skald-settings/src/ui/mod.rs b/crates/skald-settings/src/ui/mod.rs
+index f89d3fa..74f7366 100644
+--- a/crates/skald-settings/src/ui/mod.rs
++++ b/crates/skald-settings/src/ui/mod.rs
+@@ -128,7 +128,13 @@ impl SettingsWindow {
+             }
+         }
+         // Centred on the screen and no larger than what it leaves visible.
+-        let bounds = Bounds::centered(None, size(px(WINDOW_SIZE.0), px(WINDOW_SIZE.1)), cx);
++        // Capture copy only: open on the display named here.
++        let display = std::env::var("SKALD_CAPTURE_DISPLAY")
++            .ok()
++            .and_then(|id| id.parse().ok())
++            .and_then(|id| cx.find_display(gpui_kit::DisplayId::new(id)))
++            .map(|display| display.id());
++        let bounds = Bounds::centered(display, size(px(WINDOW_SIZE.0), px(WINDOW_SIZE.1)), cx);
+         let options = WindowOptions {
+             titlebar: Some(TitlebarOptions {
+                 title: Some(window_title(model.config.language).into()),
+@@ -137,6 +143,7 @@ impl SettingsWindow {
+             // The name a Wayland compositor knows Skald's windows by, as in a Hyprland window rule.
+             app_id: Some(skald_ui::APP_ID.into()),
+             window_bounds: Some(WindowBounds::Windowed(bounds)),
++            display_id: display,
+             window_min_size: Some(size(
+                 px(MIN_SIZE.0).min(bounds.size.width),
+                 px(MIN_SIZE.1).min(bounds.size.height),

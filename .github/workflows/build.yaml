@@ -2,8 +2,9 @@ name: Build
 
 # On every pull request and push to main: builds the site and runs its checks (npm test, then npm run build, which
 # fails when a page lacks its other language, has an inline script or style the content security policy would
-# refuse, loads anything from another host, or links to a page or fragment that is not built), and builds the image
-# and serves it once the way svalbard runs it. GitHub's own runners: the repository is public.
+# refuse, loads anything from another host, or links to a page or fragment that is not built), once as it will be
+# when Skald has a release out (src/fixtures/) and once with Skald's releases as they are, and builds the image and
+# serves it once the way svalbard runs it. GitHub's own runners: the repository is public.
 
 on:
   pull_request:
@@ -33,6 +34,10 @@ jobs:
 
       - run: npm ci --no-audit --no-fund
       - run: npm test
+      # The download button and the install commands as they will be once a release is out, from a fixture.
+      - run: npm run build
+        env:
+          SKALD_RELEASES_FILE: src/fixtures/releases-stable.json
       # «Sagaen» reads Skald's releases; the job's token raises GitHub's limit for that request.
       - run: npm run build
         env:

@@ -1,0 +1,61 @@
+---
+// «Frå Thomas»: Thomas's own note, as plain paragraphs signed with his name, a place and a date. Its text is `note`
+// in src/i18n/ui.ts; while it has no paragraphs the section is not built.
+import { toRunes } from '../runes';
+import { formatDate, type Lang } from '../i18n/languages';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const text = t(Astro.props.lang);
+const { paragraphs, name, place, date } = text.note;
+---
+
+{
+  paragraphs.length > 0 && (
+    <section class="section" id="thomas" aria-labelledby="note-heading">
+      <div class="wrap">
+        <span class="runes" aria-hidden="true">{toRunes(text.noteHeading)}</span>
+        <h2 class="section-heading" id="note-heading">{text.noteHeading}</h2>
+        <div class="letter">
+          {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          <p class="signature">
+            <span class="name">{name}</span>
+            <span class="where">
+              {place}, <time datetime={date}>{formatDate(new Date(`${date}T12:00:00Z`))}</time>
+            </span>
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  /* A letter: the body type at its own size and colour, a measure that reads easily, and the signature under it. */
+  .letter {
+    max-width: 38rem;
+    margin-top: 1.5rem;
+  }
+
+  .letter p + p:not(.signature) {
+    margin-top: 1em;
+  }
+
+  .signature {
+    display: grid;
+    gap: 0.15rem;
+    margin-top: 2rem;
+  }
+
+  .name {
+    font: 650 1.35rem/1.2 var(--display);
+  }
+
+  .where {
+    font-size: 1rem;
+    color: var(--ash);
+  }
+</style>

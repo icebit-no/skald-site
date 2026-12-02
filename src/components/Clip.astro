@@ -1,0 +1,21 @@
+---
+// One clip from src/media/: the animated AVIF where the browser has it, the animated WebP where not, and the still
+// when reduced motion is asked for. No script: the browser picks the file.
+import type { ClipFiles } from '../showcase';
+
+interface Props {
+  files: ClipFiles;
+  /** In CSS pixels: half the file's size. */
+  width: number;
+  height: number;
+  alt: string;
+}
+
+const { files, width, height, alt } = Astro.props;
+---
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset={files.still} type="image/webp" />
+  {files.avif && <source srcset={files.avif} type="image/avif" />}
+  <img class="clip" src={files.webp} width={width} height={height} alt={alt} loading="lazy" decoding="async" />
+</picture>

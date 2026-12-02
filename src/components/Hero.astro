@@ -4,6 +4,8 @@ import heroScript from '../scripts/hero.js?url';
 import Wordmark from './Wordmark.astro';
 import { languageNames, languages, pageUrl, type Lang } from '../i18n/languages';
 import { t } from '../i18n/ui';
+import { currentRelease, systems } from '../downloads';
+import { releases } from '../releases';
 
 interface Props {
   lang: Lang;
@@ -11,12 +13,16 @@ interface Props {
 
 const { lang } = Astro.props;
 const text = t(lang);
-// The order the other systems are named in under the button; each links to its install commands.
-const systems = [
-  { id: 'macos', name: 'macOS' },
-  { id: 'windows', name: 'Windows' },
-  { id: 'linux', name: 'Linux' },
-];
+// The button follows the releases: until one is out that is not a pre-release, it leads to the system's install
+// commands and says the first version is coming; then it is that release's file for the system, or the release's
+// page where the release has no file for it. The other systems are named under it, each linking to its commands.
+const release = currentRelease(await releases());
+const button = (id: (typeof systems)[number]['id']) => {
+  const file = release?.files[id];
+  if (file) return { href: file.url, note: text.downloadVersion(release!.version) };
+  if (release) return { href: release.url, note: text.versionOnGitHub(release.version) };
+  return { href: `#${id}`, note: text.firstReleaseComing };
+};
 ---
 
 <div class="hw">
@@ -60,8 +66,8 @@ const systems = [
       <div class="cta">
         {
           systems.map((system) => (
-            <a class="dl" href={`#${system.id}`} data-system={system.id}>
-              <span>{text.skaldFor(system.name)}</span> <small>{text.firstReleaseComing}</small>
+            <a class="dl" href={button(system.id).href} data-system={system.id}>
+              <span>{text.skaldFor(system.name)}</span> <small>{button(system.id).note}</small>
             </a>
           ))
         }

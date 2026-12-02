@@ -1,0 +1,74 @@
+// The download button and the install commands on the release fixtures (src/fixtures/), in GitHub's own shape.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { currentRelease, fileNames, packageReady, waysFor } from './downloads.ts';
+import { toReleases, type GitHubRelease, type Release } from './releases.ts';
+
+const fixture = (name: string): Release[] =>
+  toReleases(JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8')) as GitHubRelease[]);
+
+test('while every release is a pre-release, the button offers none', () => {
+  const list = fixture('releases-prerelease');
+  assert.ok(list.length > 0 && list.every((release) => release.prerelease));
+  assert.equal(currentRelease(list), undefined);
+});
+
+test("once a release is out, each system gets that release's file", () => {
+  const release = currentRelease(fixture('releases-stable'));
+  assert.ok(release);
+  assert.equal(release.version, '0.1.0');
+  assert.equal(release.url, 'https://github.com/icebit-no/skald/releases/tag/v0.1.0');
+  const download = 'https://github.com/icebit-no/skald/releases/download/v0.1.0';
+  assert.deepEqual(release.files, {
+    macos: { file: 'Skald-0.1.0.zip', url: `${download}/Skald-0.1.0.zip` },
+    windows: { file: 'skald-0.1.0-windows-x86_64.zip', url: `${download}/skald-0.1.0-windows-x86_64.zip` },
+    linux: { file: 'skald-0.1.0-linux-x86_64.tar.gz', url: `${download}/skald-0.1.0-linux-x86_64.tar.gz` },
+  });
+});
+
+test('a draft, a newer pre-release and a later fix on an older line do not take the latest release’s place', () => {
+  const list = fixture('releases-stable');
+  assert.ok(!list.some((release) => release.tag === 'v0.3.0'), 'the draft is left out');
+  assert.equal(list[0].tag, 'v0.2.0-rc.1', 'the pre-release is the newest one published');
+  assert.equal(currentRelease(list)?.version, '0.1.0');
+});
+
+test('a system whose file the release lacks gets no file', () => {
+  const [release] = fixture('releases-stable').filter((r) => r.tag === 'v0.1.0');
+  const withoutLinux = { ...release, assets: release.assets.filter((a) => a.name !== fileNames('0.1.0').linux) };
+  const current = currentRelease([withoutLinux]);
+  assert.equal(current?.files.linux, undefined);
+  assert.ok(current?.files.macos);
+});
+
+test('winget and the AUR wait for their flag, and are listed last, marked', () => {
+  assert.equal(packageReady.winget, false);
+  assert.equal(packageReady.aur, false);
+
+  const windows = waysFor('windows', undefined);
+  assert.deepEqual(
+    windows.map((way) => (way.kind === 'package' ? [way.id, way.ready, way.first] : ['download', true, way.first])),
+    [
+      ['scoop', true, true],
+      ['winget', false, false],
+    ],
+  );
+  assert.deepEqual(
+    waysFor('linux', undefined).map((way) => way.kind === 'package' && [way.id, way.ready, way.first]),
+    [['aur', false, false]],
+  );
+});
+
+test("with a release out, each card offers the release's file after the packages that are there", () => {
+  const release = currentRelease(fixture('releases-stable'));
+  const summary = (system: 'macos' | 'windows' | 'linux', ready = packageReady) =>
+    waysFor(system, release, ready).map((way) => `${way.kind === 'package' ? way.id : 'file'}${way.first ? '*' : ''}`);
+  assert.deepEqual(summary('macos'), ['homebrew*', 'file']);
+  assert.deepEqual(summary('windows'), ['scoop*', 'file', 'winget']);
+  assert.deepEqual(summary('linux'), ['file*', 'aur']);
+  // Once the lead turns the flags on, winget and the AUR come back in the plan's order.
+  const all = { homebrew: true, winget: true, scoop: true, aur: true };
+  assert.deepEqual(summary('windows', all), ['winget*', 'scoop', 'file']);
+  assert.deepEqual(summary('linux', all), ['aur*', 'file']);
+});
