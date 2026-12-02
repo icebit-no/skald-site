@@ -11,14 +11,15 @@
 #   BACKDROP       the backdrop window's rect, x y width height in Cocoa's global coordinates, under the pill
 #   DEVICE         ffmpeg's avfoundation index for that display (ffmpeg -f avfoundation -list_devices true -i "")
 #   CROP           the overlay window's rect on that display in pixels, as ffmpeg's crop=w:h:x:y (see windows.swift)
+#   FILL           the backdrop: a colour as hex, or a picture twice BACKDROP's size (backdrop.py)
 set -eu
 here=${0:A:h}
 work=$1; name=$2; seconds=$3; shift 4
 : ${SKALD_TARGET:?the target folder of a patched Skald copy}
-: ${DISPLAY_ID:=1} ${BACKDROP:=-1264 0 800 260} ${DEVICE:=3} ${CROP:=988:244:1234:1990}
+: ${DISPLAY_ID:=1} ${BACKDROP:=-1264 0 800 260} ${DEVICE:=3} ${CROP:=988:244:1234:1990} ${FILL:=2b2d31}
 mkdir -p $work/raw $work/bin
 [ -x $work/bin/backdrop ] || swiftc -O $here/backdrop.swift -o $work/bin/backdrop
-$work/bin/backdrop ${=BACKDROP} 2b2d31 & backdrop=$!
+$work/bin/backdrop ${=BACKDROP} $FILL & backdrop=$!
 trap 'kill $backdrop 2>/dev/null' EXIT
 sleep 0.8
 ffmpeg -hide_banner -loglevel error -f avfoundation -capture_cursor 0 -pixel_format bgr0 -framerate 60 -i "$DEVICE:none" \

@@ -68,8 +68,8 @@ const nn = {
   systemLooks: {
     macos: {
       name: 'macOS',
-      text: 'System ser ut som Rund.',
-      alt: 'Klipp: overlegget i temaet System på macOS, som ser ut som Rund: ein mørk kapsel med lydstolpar og «slepp ⌘», så ein gul meissel over stolpane og «rister …».',
+      text: 'Ein kapsel i Liquid Glass som i macOS 26, med aksentfargen din. På eldre macOS ser System ut som Rund.',
+      alt: 'Klipp: overlegget i temaet System på macOS 26, ein kapsel i Liquid Glass. Ein kveldshimmel over åsar skin uskarpt gjennom glaset. Lydstolpar og «slepp ⌘» medan du snakkar, så går ein meissel i aksentfargen, her blå, over stolpane, og «rister …».',
     },
     windows: {
       name: 'Windows 11',
@@ -241,8 +241,8 @@ const nb: Texts = {
   systemLooks: {
     macos: {
       name: 'macOS',
-      text: 'System ser ut som Rund.',
-      alt: 'Klipp: overlegget i temaet System på macOS, som ser ut som Rund: en mørk kapsel med lydstolper og «slipp ⌘», så en gul meisel over stolpene og «rister …».',
+      text: 'En kapsel i Liquid Glass som i macOS 26, med aksentfargen din. På eldre macOS ser System ut som Rund.',
+      alt: 'Klipp: overlegget i temaet System på macOS 26, en kapsel i Liquid Glass. En kveldshimmel over åser skinner uskarpt gjennom glasset. Lydstolper og «slipp ⌘» mens du snakker, så går en meisel i aksentfargen, her blå, over stolpene, og «rister …».',
     },
     windows: {
       name: 'Windows 11',

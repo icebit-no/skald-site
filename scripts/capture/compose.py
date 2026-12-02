@@ -3,7 +3,9 @@
 # still of each, the moment after the text has arrived. Each loop starts a second into the take, so its first
 # frame, which a browser that does not animate shows, has the pill on it.
 #
-#   python3 -I scripts/capture/compose.py <work dir>
+#   python3 -I scripts/capture/compose.py <work dir> [clip ...]
+#
+# The clips are main, runepinne, smidd-jern, rund and system; all of them when none is named.
 #
 # Needs Pillow and NumPy, and the system font SF (macOS) for the card.
 import os
@@ -15,9 +17,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 WORK = sys.argv[1]
+CLIPS = sys.argv[2:] or ['main', 'runepinne', 'smidd-jern', 'rund', 'system']
 RAW, OUT = f'{WORK}/raw', f'{WORK}/frames'
 W, H = 988, 244  # the overlay's window as take.sh crops it: 494 × 122 points
-BG = (38, 39, 43)  # the backdrop as the screen recording gives it
+BG = (38, 39, 43)  # the plain backdrop as the screen recording gives it, around the main clip's card
 FPS = 60  # the recording's; the clips keep every second frame
 
 
@@ -28,8 +31,10 @@ def frames_of(name):
 
 
 def first_run(frames):
-    """The first run of frames with anything but the backdrop on them: this take's pill, not a later one."""
-    active = [(np.abs(f.astype(int) - BG).sum(axis=2) > 6).mean() > 0.002 for f in frames]
+    """The first run of frames with anything but the backdrop on them: this take's pill, not a later one. The
+    recording starts before the pill shows, so its first frame is the backdrop alone, plain or a picture."""
+    backdrop = frames[0].astype(int)
+    active = [(np.abs(f.astype(int) - backdrop).sum(axis=2) > 6).mean() > 0.002 for f in frames]
     start = active.index(True)
     end = start
     while end + 1 < len(active) and active[end + 1]:
@@ -143,8 +148,10 @@ def theme_clip(name):
 
 
 os.makedirs(OUT, exist_ok=True)
-main_clip('main-nn', 'Kan du sende meg notata frå møtet i går? Eg ser på dei før lunsj.')
-main_clip('main-nb', 'Kan du sende meg notatene fra møtet i går? Jeg ser på dem før lunsj.')
+if 'main' in CLIPS:
+    main_clip('main-nn', 'Kan du sende meg notata frå møtet i går? Eg ser på dei før lunsj.')
+    main_clip('main-nb', 'Kan du sende meg notatene fra møtet i går? Jeg ser på dem før lunsj.')
 for theme in ('runepinne', 'smidd-jern', 'rund', 'system'):
-    for lang in ('nn', 'nb'):
-        theme_clip(f'{theme}-{lang}')
+    if theme in CLIPS:
+        for lang in ('nn', 'nb'):
+            theme_clip(f'{theme}-{lang}')

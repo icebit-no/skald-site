@@ -83,7 +83,9 @@ nothing in the content security policy beyond `img-src 'self'`. Each language ha
 hint and words follow the language (`slepp ⌘`, `slipp ⌘`).
 
 The clips are Skald's own overlay and settings window, from Skald's `skald-overlay` and `skald-settings` examples,
-recorded on a Mac over a plain backdrop window so nothing else on the screen is in them (`scripts/capture/`). The
+recorded on a Mac over a backdrop window so nothing else on the screen is in them (`scripts/capture/`). The backdrop
+is a plain colour, except under System on macOS: its Liquid Glass shows what is behind it, so it stands over a dusk
+sky with two ridges that `backdrop.py` draws, the same in both languages and nothing taken from a screen. The
 document card above the pill in the first clip is drawn in afterwards (`compose.py`), to show where the text lands.
 To make them again, in a copy of Skald (never Skald's own checkout):
 
@@ -99,12 +101,17 @@ python3 -I scripts/capture/compose.py /tmp/skald-takes
 scripts/capture/encode.sh /tmp/skald-takes   # into src/media/
 ```
 
-System's look on other systems: `src/showcase.ts` lists macOS, Windows 11 and Omarchy, which Skald's main branch
-draws (D-87, D-92), and the page shows each one whose clip is in `src/media/`. On macOS System draws as Rund. A clip
-of Windows or Omarchy has to be recorded on that system: save it as `system-windows-nn.avif`, `system-windows-nn.webp`
-and `system-windows-nn-still.webp` (and `-nb`, or without the language when it is the same in both; `system-omarchy-…`
-for Omarchy), 944 × 200 px with the pill centred, and the card appears with its texts from `systemLooks` in
-`src/i18n/ui.ts`.
+`compose.py` and `encode.sh` take the names of the clips to make after the folder (`main`, `runepinne`,
+`smidd-jern`, `rund`, `system`, and `settings` for `encode.sh`), so one clip can be made again alone; `take.sh`
+records a single take, and `takes.sh` shows its arguments for each.
+
+System's look on other systems: `src/showcase.ts` lists macOS, Windows 11 and Omarchy, which Skald's main branch draws
+(D-87, D-92, D-93), and the page shows each one whose clip is in `src/media/`. On macOS 26 System is a capsule of Liquid
+Glass that carves in the user's accent colour; the clip shows it in dark mode with macOS's default blue, and before
+macOS 26 System draws as Rund. A clip of Windows or Omarchy has to be recorded on that system: save it as
+`system-windows-nn.avif`, `system-windows-nn.webp` and `system-windows-nn-still.webp` (and `-nb`, or without the
+language when it is the same in both; `system-omarchy-…` for Omarchy), 944 × 200 px with the pill centred, and the card
+appears with its texts from `systemLooks` in `src/i18n/ui.ts`.
 
 ## Thomas's note
 
