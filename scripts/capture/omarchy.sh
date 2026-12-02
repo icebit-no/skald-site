@@ -5,8 +5,8 @@
 #
 #   SKALD_TARGET=/path/to/skald-copy/target scripts/capture/omarchy.sh <work dir>
 #
-# The Skald copy has skald-capture.patch and then skald-capture-omarchy.patch applied and the example built (README,
-# The three systems). Omarchy's theme must be Tokyo Night, whose colours the page draws, with Omarchy's own font
+# The Skald copy has skald-capture.patch and then skald-capture-omarchy.patch applied and the example built
+# (README.md beside this script). Omarchy's theme must be Tokyo Night, whose colours the page draws, with Omarchy's own font
 # and rounding. While the takes are recorded the backdrop fills the screen and the focused display is set to scale
 # 2, for clips twice the size they are drawn at; both are undone at the end. Needs gpu-screen-recorder, imv, jq and
 # FFmpeg with libsvtav1 and libwebp; compose.py needs Pillow and NumPy (PYTHON names an interpreter that has them).
