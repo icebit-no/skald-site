@@ -4,8 +4,12 @@ import languageScript from '../scripts/language.js?url';
 import systemScript from '../scripts/system.js?url';
 import eczar from '../fonts/eczar-variable.woff2?url';
 import alegreyaSans from '../fonts/alegreya-sans-400.woff2?url';
+import shareNn from '../media/share-nn.png?url';
+import shareNb from '../media/share-nb.png?url';
 import Footer from '../components/Footer.astro';
 import { defaultLang, languages, pageUrl, type Lang } from '../i18n/languages';
+import { t } from '../i18n/ui';
+import { jsonLd } from '../seo';
 
 interface Props {
   lang: Lang;
@@ -16,11 +20,18 @@ interface Props {
   noindex?: boolean;
   /** False for a page that has no address of its own in each language, such as the 404 page. */
   hasLanguages?: boolean;
+  /** schema.org data about the page, written as JSON-LD for search engines. */
+  structuredData?: object;
 }
 
-const { lang, path, title, description, noindex = false, hasLanguages = true } = Astro.props;
+const { lang, path, title, description, noindex = false, hasLanguages = true, structuredData } = Astro.props;
 const site = Astro.site!;
 const absolute = (l: Lang) => new URL(pageUrl(l, path), site).href;
+const text = t(lang);
+// The picture a link to the page is shown with: the hero as it stands still, in the page's language, without the
+// language switch and the download buttons (scripts/share-image.mjs). Its description is the hero's own words.
+const shareImage = new URL({ nn: shareNn, nb: shareNb }[lang], site).href;
+const shareAlt = `Skald: ${text.kicker}. ${text.tag1} ${text.tag2} ${text.sub} ${text.scene}`;
 ---
 
 <!doctype html>
@@ -42,12 +53,27 @@ const absolute = (l: Lang) => new URL(pageUrl(l, path), site).href;
     <link rel="apple-touch-icon" href="/icon-256.png" />
     <link rel="preload" href={eczar} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={alegreyaSans} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Skald" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:locale" content={lang === 'nn' ? 'nn_NO' : 'nb_NO'} />
-    <meta property="og:image" content={new URL('/icon-512.png', site).href} />
+    <meta property="og:locale" content={`${lang}_NO`} />
+    {
+      hasLanguages &&
+        languages.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={`${l}_NO`} />)
+    }
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={shareAlt} />
     {hasLanguages && <meta property="og:url" content={absolute(lang)} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {
+      /* Data for search engines, never run: browsers do not execute a script of this type, so the content security
+         policy does not apply to it, and scripts/check-dist.mjs allows this one kind of inline script. */
+      structuredData && <script type="application/ld+json" set:html={jsonLd(structuredData)} />
+    }
     <script is:inline src={languageScript}></script>
     <script is:inline src={systemScript}></script>
   </head>
