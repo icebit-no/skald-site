@@ -1,6 +1,5 @@
 // Checks the built site in dist/ for what the content security policy, the two languages, the links and Cloudflare
-// Pages need, and fails the build on every problem it finds. After solveig-site's check
-// (https://github.com/icebit-no/solveig-site, MIT, scripts/check-dist.mjs), with fragments checked as well as pages.
+// Pages need, and fails the build on every problem it finds, in fragments as well as in pages.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import process from 'node:process';
