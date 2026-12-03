@@ -1,5 +1,3 @@
-// From solveig-site (https://github.com/icebit-no/solveig-site, MIT), src/i18n/languages.ts.
-
 export const languages = ['nn', 'nb'] as const;
 
 export type Lang = (typeof languages)[number];

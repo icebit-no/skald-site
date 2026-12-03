@@ -1,5 +1,3 @@
-// From solveig-site (https://github.com/icebit-no/solveig-site, MIT), src/scripts/language.js.
-//
 // Runs in <head>, before the page is drawn: a reader who chose a language with the switch in the hero gets each page
 // in that language. The page's own <link rel="alternate" hreflang> names its other address, so this script knows no
 // paths. Without storage (a private window, storage turned off) the page simply stays in the language it is in.
