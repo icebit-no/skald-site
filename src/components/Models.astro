@@ -1,4 +1,5 @@
 ---
+import OwnChart from './OwnChart.astro';
 import { toRunes } from '../runes';
 import { formatDecimal, type Lang } from '../i18n/languages';
 import { t } from '../i18n/ui';
@@ -20,6 +21,8 @@ const barWidth = (value: number) => `${((value / scaleMax) * 100).toFixed(2)}%`;
     <span class="runes" aria-hidden="true">{toRunes(text.modelsHeading)}</span>
     <h2 class="section-heading" id="models-heading">{text.modelsHeading}</h2>
     <p class="lead">{text.modelsIntro}</p>
+
+    <OwnChart lang={Astro.props.lang} />
 
     <table class="models">
       <caption>{text.modelsCaption}</caption>

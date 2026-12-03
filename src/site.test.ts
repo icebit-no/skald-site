@@ -78,6 +78,10 @@ test('every model Skald offers has a badge in both languages', () => {
   }
 });
 
+test("Skald's own measurement covers the models Skald offers and no other", () => {
+  for (const model of models) assert.equal(Boolean(model.own), Boolean(model.inSkald), model.name);
+});
+
 test("the link to Buy Me a Coffee is unset or leads to a page of its own there", () => {
   if (buyMeACoffeeUrl !== '') assert.match(buyMeACoffeeUrl, /^https:\/\/(www\.)?buymeacoffee\.com\/[\w.-]+$/);
 });
