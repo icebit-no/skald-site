@@ -41,6 +41,8 @@ export const packages: Record<SystemId, { id: PackageId; tool: string; lines: st
 export interface Download {
   file: string;
   url: string;
+  /** A Mac disk image, opened and dragged to Applications, rather than an archive. */
+  image: boolean;
 }
 
 export interface CurrentRelease {
@@ -51,12 +53,16 @@ export interface CurrentRelease {
   files: Partial<Record<SystemId, Download>>;
 }
 
-/** The release files' names for a version, as packaging/RELEASING.md in icebit-no/skald names them. */
-export function fileNames(version: string): Record<SystemId, string> {
+/**
+ * The release files' names for a version, as packaging/RELEASING.md in icebit-no/skald names them, each system's in
+ * the order they are offered. A Mac release has a disk image beside its zip from v0.1.0-rc.4 on (D-101 there), and
+ * the zip alone before it.
+ */
+export function fileNames(version: string): Record<SystemId, string[]> {
   return {
-    macos: `Skald-${version}.zip`,
-    windows: `skald-${version}-windows-x86_64.zip`,
-    linux: `skald-${version}-linux-x86_64.tar.gz`,
+    macos: [`Skald-${version}.dmg`, `Skald-${version}.zip`],
+    windows: [`skald-${version}-windows-x86_64.zip`],
+    linux: [`skald-${version}-linux-x86_64.tar.gz`],
   };
 }
 
@@ -86,32 +92,36 @@ export function currentRelease(list: Release[]): CurrentRelease | undefined {
   }
   if (!best) return undefined;
 
+  const { release } = best;
   const version = best.version.join('.');
   const names = fileNames(version);
   const files: Partial<Record<SystemId, Download>> = {};
   for (const { id } of systems) {
-    const asset = best.release.assets.find((a) => a.name === names[id]);
-    if (asset) files[id] = { file: asset.name, url: asset.url };
+    const name = names[id].find((n) => release.assets.some((a) => a.name === n));
+    const asset = release.assets.find((a) => a.name === name);
+    if (asset) files[id] = { file: asset.name, url: asset.url, image: asset.name.endsWith('.dmg') };
   }
-  return { version, url: best.release.url, files };
+  return { version, url: release.url, files };
 }
 
 /** One way to install on a system: a package's commands, or the release's file. */
 export type Way =
   | { kind: 'package'; id: PackageId; tool: string; lines: string[]; ready: boolean; first: boolean }
-  | { kind: 'download'; file: string; url: string; first: boolean };
+  | { kind: 'download'; file: string; url: string; image: boolean; first: boolean };
 
 /**
  * The ways to install on a system, as its install card lists them: the packages that are there, then the release's
- * file, then the packages still to come. `first` marks the way the card opens with («Med …»); the rest say «Eller …».
+ * file, then the packages still to come. A Mac's disk image comes before the packages, since opening it and dragging
+ * Skald to Applications is how a Mac installs an app. `first` marks the way the card opens with («Med …»); the rest
+ * say «Eller …».
  */
 export function waysFor(system: SystemId, release: CurrentRelease | undefined, ready = packageReady): Way[] {
   const list = packages[system].map((p) => ({ kind: 'package' as const, ...p, ready: ready[p.id], first: false }));
   const file = release?.files[system];
-  const available: Way[] = [
-    ...list.filter((p) => p.ready),
-    ...(file ? [{ kind: 'download' as const, file: file.file, url: file.url, first: false }] : []),
-  ];
+  const download: Way[] = file ? [{ kind: 'download', ...file, first: false }] : [];
+  const available: Way[] = file?.image
+    ? [...download, ...list.filter((p) => p.ready)]
+    : [...list.filter((p) => p.ready), ...download];
   if (available.length > 0) available[0] = { ...available[0], first: true };
   return [...available, ...list.filter((p) => !p.ready)];
 }

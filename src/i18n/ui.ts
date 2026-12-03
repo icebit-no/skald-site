@@ -137,6 +137,7 @@ const nn = {
   download: 'Last ned:',
   orDownload: 'Eller last ned:',
   forAppleSilicon: 'for Mac med Apple Silicon',
+  dragToApplications: 'Opne fila og dra Skald til Applications.',
   orBuild: 'Eller bygg Skald frå kjeldekoden.',
 
   sagaHeading: 'Sagaen',
@@ -276,6 +277,7 @@ const nb: Texts = {
   download: 'Last ned:',
   orDownload: 'Eller last ned:',
   forAppleSilicon: 'for Mac med Apple Silicon',
+  dragToApplications: 'Åpne filen og dra Skald til Applications.',
   orBuild: 'Eller bygg Skald fra kildekoden.',
 
   sagaHeading: 'Sagaen',
