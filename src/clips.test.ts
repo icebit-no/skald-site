@@ -31,7 +31,7 @@ test('a clip without its still is not there, and one clip can serve both languag
 });
 
 test('every file in src/media is used by the page and is small', () => {
-  const used = /^(system-(macos|windows|omarchy)-(nn|nb)(-still)?\.(avif|webp)|macos-dusk\.webp|windows-desk\.webp)$/;
+  const used = /^(system-(macos|windows|omarchy)-(nn|nb)(-still)?\.(avif|webp)|macos-dusk\.webp|windows-desk\.webp|share-(nn|nb)\.png)$/;
   for (const name of Object.keys(files)) {
     assert.match(name, used, `${name} is not a file the page shows`);
     const size = statSync(new URL(name, dir)).size;

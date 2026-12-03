@@ -59,12 +59,9 @@ test("Thomas's note says Skald is free, and leaves the coffee to the link under 
   assert.notEqual(buyMeACoffeeUrl, '', 'the link under the note has an address');
 });
 
-test('the site\'s own words say «KI», never «AI»; Thomas\'s note keeps his words, and the AI lab keeps its name', () => {
+test('the site says «AI», never «KI»', () => {
   for (const lang of ['nn', 'nb'] as const) {
-    for (const [path, text] of leaves(t(lang))) {
-      if (path.startsWith('.note.paragraphs.')) continue;
-      assert.doesNotMatch(text.replaceAll('Nasjonalbiblioteket AI Lab', ''), /\bAI\b/, `${lang}${path}`);
-    }
+    for (const [path, text] of leaves(t(lang))) assert.doesNotMatch(text, /\bKI\b/, `${lang}${path}`);
   }
 });
 

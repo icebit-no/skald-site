@@ -1,7 +1,7 @@
 // Serves the built site in dist/ with Wrangler's `pages dev`, which routes and applies _headers as Cloudflare Pages
 // does, and asks it for each kind of address: the two pages, a page with a trailing slash, an unknown address, a
-// built asset and a clip. Fails on every answer that is not as described in README.md, Deploy. Needs Wrangler from
-// deploy/ (npm ci --prefix deploy) and a build in dist/.
+// built asset and a clip, an icon, robots.txt and the sitemap. Fails on every answer that is not as described in
+// README.md, Deploy. Needs Wrangler from deploy/ (npm ci --prefix deploy) and a build in dist/.
 import { spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import process from 'node:process';
@@ -82,9 +82,10 @@ async function check() {
     await response.arrayBuffer();
   }
 
-  for (const path of ['/icon-32.png', '/robots.txt']) {
+  for (const [path, type] of [['/icon-32.png', 'image/png'], ['/robots.txt', 'text/plain'], ['/sitemap.xml', 'application/xml']]) {
     const response = await get(path);
     if (response.status !== 200) problem(path, `answered ${response.status}, not 200`);
+    if (!response.headers.get('content-type')?.startsWith(type)) problem(path, `is ${response.headers.get('content-type')}, not ${type}`);
     checkHeaders(path, response, 'no-cache, no-transform');
     await response.arrayBuffer();
   }
@@ -111,4 +112,4 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-console.log('check-pages: / and /nb answer 200, a trailing slash or .html is sent to the address without it, an unknown address gets the 404 page, and every answer carries the content security policy and its Cache-Control.');
+console.log('check-pages: / and /nb answer 200, a trailing slash or .html is sent to the address without it, an unknown address gets the 404 page, robots.txt and sitemap.xml are served with their types, and every answer carries the content security policy and its Cache-Control.');

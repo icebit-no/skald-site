@@ -25,8 +25,17 @@ npm run check:pages      # serves dist/ as Cloudflare Pages does and checks each
 The build reads Skald's releases from GitHub for «Sagaen» and the download button, so it needs the network;
 `SKALD_RELEASES_FILE=src/fixtures/releases-stable.json npm run build` builds from a fixture instead. The build
 fails when a page lacks its other language, has an inline script or style, loads anything from another host, has a
-broken internal link, or when `_headers` lacks the security headers. How the clips of Skald's pill are recorded is in
-[scripts/capture/README.md](scripts/capture/README.md).
+broken internal link, names a canonical or alternate address that is not its own on https://skald.icebit.app, is
+missing from `sitemap.xml`, or when `_headers` lacks the security headers or `robots.txt` does not name the sitemap.
+The one inline script it allows is the front page's structured data, `<script type="application/ld+json">`, which
+tells search engines that Skald is a free application for macOS, Windows and Linux: browsers never run a script of
+that type, so the content security policy does not apply to it, and search engines read it only from the page itself.
+How the clips of Skald's pill are recorded is in [scripts/capture/README.md](scripts/capture/README.md).
+
+The picture a link to the site is shown with, `src/media/share-nn.png` and `share-nb.png` (1200 × 630 px), is the
+hero of the built site standing still, without the language switch and the download buttons. After a change to the
+hero, `npm run build` and then `node scripts/share-image.mjs` make it again; the script needs Google Chrome and
+ImageMagick.
 
 ## Deploy
 
@@ -40,8 +49,8 @@ runners. The job **site** runs `npm test` and `npm run build` with its checks, o
 with Skald's releases as they are (with the run's `GITHUB_TOKEN`, so GitHub's limit is no concern). Then it installs
 Wrangler from `deploy/` and runs `npm run check:pages`: `wrangler pages dev` serves `dist/` with Pages' own routing
 and `_headers`, and the script asks it for `/`, `/nb`, `/nb/`, `/nb.html`, an unknown address, a stylesheet and a clip
-under `/_astro/`, and the icons, and checks each answer's status and headers. A pull request stops there: it never
-deploys and never sees a secret.
+under `/_astro/`, an icon, `robots.txt` and `sitemap.xml`, and checks each answer's status and headers. A pull
+request stops there: it never deploys and never sees a secret.
 
 ### How a deploy runs
 
@@ -73,10 +82,14 @@ names carry a hash, and `no-cache, no-transform` for the rest: pages are asked a
 `no-transform` keeps Cloudflare's e-mail obfuscation from adding a script the policy would refuse. The 404 page gets
 every header but Cache-Control, which Pages always sets to `no-store` for a 404. The project's own addresses on
 `pages.dev` are sent with `X-Robots-Tag: noindex`, and every page names https://skald.icebit.app in its canonical link.
+`robots.txt` lets every crawler in and names `sitemap.xml`, which lists `/` and `/nb`, each with both languages. On
+skald.icebit.app, Cloudflare's managed robots.txt for the zone puts its own lines in front of the file's: they keep
+AI training crawlers out and let search engines in.
 
 Pages serves `index.html` at `/` and `nb.html` at `/nb`, and sends `/nb/`, `/nb.html` and `/index.html` with a 308 to
 the address without the slash or the extension, so the site needs no `_redirects`. An address with no file gets
-`404.html` with a 404. Pages compresses with gzip or Brotli itself.
+`404.html` with a 404. Pages compresses with gzip or Brotli itself, but not a response marked `no-transform`: the
+files under `/_astro/` go out compressed, the pages as they are.
 
 ### Setup
 
@@ -140,7 +153,7 @@ After the first deploy (done on 2026-12-02):
    curl -sI https://skald.icebit.app/nb/                            # 308 to /nb
    curl -s -o /dev/null -w '%{http_code}\n' https://skald.icebit.app/finst-ikkje   # 404
    curl -s https://skald.icebit.app/ | grep -c 'cdn-cgi\|cloudflareinsights'     # 0: nothing added
-   curl -sI -H 'Accept-Encoding: br, gzip' https://skald.icebit.app/ | grep -i content-encoding   # br or gzip
+   curl -sI -H 'Accept-Encoding: br, gzip' https://skald.icebit.app/ | grep -i content-encoding   # none: no-transform
    ```
 
 ## Credits

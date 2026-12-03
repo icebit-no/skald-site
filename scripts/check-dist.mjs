@@ -4,8 +4,10 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import process from 'node:process';
+import config from '../astro.config.mjs';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
+const site = config.site;
 
 const files = (dir) =>
   readdirSync(dir).flatMap((name) => {
@@ -40,8 +42,17 @@ function deadLink(from, url) {
 
 for (const page of pages) {
   const text = html.get(page);
+  // A JSON-LD block is the one inline script allowed: it is data for search engines, which browsers never run, so the
+  // content security policy does not apply to it. Only that exact tag passes, and its content must be JSON.
   for (const tag of text.match(/<script\b[^>]*>/g) ?? []) {
-    if (!/\ssrc=/.test(tag)) problem(page, `inline script ${tag}`);
+    if (!/\ssrc=/.test(tag) && tag !== '<script type="application/ld+json">') problem(page, `inline script ${tag}`);
+  }
+  for (const [, json] of text.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try {
+      JSON.parse(json);
+    } catch (error) {
+      problem(page, `JSON-LD that is not JSON: ${error.message}`);
+    }
   }
   if (/<style\b/.test(text)) problem(page, 'inline <style>');
   if (/<[a-z][^>]*\sstyle=/i.test(text)) problem(page, 'style attribute');
@@ -61,14 +72,42 @@ for (const page of pages) {
     }
   }
 
-  if (page !== '/404.html') {
-    for (const lang of ['nn', 'nb', 'x-default']) {
-      if (!text.includes(`hreflang="${lang}"`)) problem(page, `no <link rel="alternate" hreflang="${lang}">`);
-    }
+  // Each page names its own address on the site as canonical, and its two languages and the default (nynorsk) as
+  // alternates; the 404 page names none of them and asks not to be indexed.
+  const canonicals = [...text.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]);
+  const alternates = new Map([...text.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]*)"/g)].map((m) => [m[1], m[2]]));
+  if (page === '/404.html') {
+    if (canonicals.length > 0 || alternates.size > 0) problem(page, 'names a canonical or alternate address, which it does not have');
+    if (!text.includes('<meta name="robots" content="noindex">')) problem(page, 'does not ask search engines not to index it');
+  } else {
     const isNb = page === '/nb.html' || page.startsWith('/nb/');
     const other = isNb ? (page === '/nb.html' ? '/index.html' : page.slice(3)) : page === '/index.html' ? '/nb.html' : `/nb${page}`;
     if (!html.has(other)) problem(page, `has no page in the other language (${other})`);
+    const [nn, nb] = isNb ? [other, page] : [page, other];
+    const expected = { nn: new URL(address(nn), site).href, nb: new URL(address(nb), site).href };
+    if (canonicals.length !== 1 || canonicals[0] !== new URL(address(page), site).href) {
+      problem(page, `has canonical ${canonicals.join(', ') || 'none'}, not ${new URL(address(page), site).href}`);
+    }
+    for (const [hreflang, href] of [['nn', expected.nn], ['nb', expected.nb], ['x-default', expected.nn]]) {
+      if (alternates.get(hreflang) !== href) problem(page, `has <link rel="alternate" hreflang="${hreflang}"> ${alternates.get(hreflang) ?? 'missing'}, not ${href}`);
+    }
+    if (text.includes('<meta name="robots" content="noindex">')) problem(page, 'asks search engines not to index it');
   }
+}
+
+// sitemap.xml lists every page by its canonical address, the 404 page left out, and robots.txt names it.
+const sitemapFile = join(dist, 'sitemap.xml');
+if (!existsSync(sitemapFile)) {
+  problem('sitemap.xml', 'is missing');
+} else {
+  const listed = [...readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]).sort();
+  const indexed = pages.filter((page) => page !== '/404.html').map((page) => new URL(address(page), site).href).sort();
+  if (listed.join(' ') !== indexed.join(' ')) problem('sitemap.xml', `lists ${listed.join(', ')}, not ${indexed.join(', ')}`);
+}
+const robotsFile = join(dist, 'robots.txt');
+const sitemapLine = `Sitemap: ${new URL('/sitemap.xml', site).href}`;
+if (!existsSync(robotsFile) || !readFileSync(robotsFile, 'utf8').split('\n').includes(sitemapLine)) {
+  problem('robots.txt', `does not say ${sitemapLine}`);
 }
 
 for (const css of all.filter((f) => f.endsWith('.css'))) {
@@ -167,4 +206,4 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-console.log(`check-dist: ${pages.length} pages, both languages, no inline script or style, nothing from other hosts, every internal link and fragment leads somewhere; _headers has the content security policy and the cache rules in ${rules.length} rules.`);
+console.log(`check-dist: ${pages.length} pages, both languages, each with its canonical and alternate addresses, all in sitemap.xml; no inline script or style but JSON-LD, nothing from other hosts, every internal link and fragment leads somewhere; _headers has the content security policy and the cache rules in ${rules.length} rules.`);

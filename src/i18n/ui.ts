@@ -4,8 +4,8 @@ import type { Lang } from './languages';
 // docs/design.md, section Site, as the hero sketch has them in both languages.
 
 // Thomas's own note, as he wrote it in nynorsk: both pages show it in his words, the bokmål page too, marked as
-// nynorsk, and in his words it says «AI». Plain paragraphs, one string each, and his signature under them. The
-// section is not shown while `paragraphs` is empty.
+// nynorsk. Plain paragraphs, one string each, and his signature under them. The section is not shown while
+// `paragraphs` is empty.
 const thomasNote = {
   lang: 'nn' as Lang,
   paragraphs: [
@@ -106,7 +106,7 @@ const nn = {
   creditAfter:
     'og delte under Apache 2.0-lisensen. Skald lastar ned modellen frå Hugging Face første gongen appen startar.',
 
-  agentsHeading: 'For KI-agentar',
+  agentsHeading: 'For AI-agentar',
   agentsIntroBefore: 'Alt du kan stille inn i Skald, kan ein agent stille inn med kommandoen',
   agentsIntroAfter:
     ': rettingar, «Kenningar», mikrofonar, talemodell og innstillingar. Kvar kommando svarar med JSON når han får',
@@ -255,7 +255,7 @@ const nb: Texts = {
   creditAfter:
     'og delt under Apache 2.0-lisensen. Skald laster ned modellen fra Hugging Face første gang appen starter.',
 
-  agentsHeading: 'For KI-agenter',
+  agentsHeading: 'For AI-agenter',
   agentsIntroBefore: 'Alt du kan stille inn i Skald, kan en agent stille inn med kommandoen',
   agentsIntroAfter:
     ': rettinger, «Kenningar», mikrofoner, talemodell og innstillinger. Hver kommando svarer med JSON når den får',
