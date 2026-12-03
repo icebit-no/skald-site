@@ -40,7 +40,7 @@ const nn = {
   points: {
     local: {
       heading: 'Alt blir på maskina',
-      text: 'Talemodellen transkriberer talen på di eiga maskin, og lyden og teksten blir verande der. Ingenting går til skya: ingen skyteneste, inga sporing. Nettet blir brukt berre til å laste ned talemodellen og sjå etter ein ny versjon. Når talemodellen er lasta ned, verkar Skald heilt utan nett.',
+      text: 'Talemodellen transkriberer talen på di eiga maskin, og lyden og teksten blir verande der. Ingenting går til skya: ingen skyteneste, inga sporing. Nettet blir brukt berre til å laste ned talemodellen og til å sjå etter og hente nye versjonar av Skald. Ingenting du seier, går ut av maskina. Når talemodellen er lasta ned, verkar Skald heilt utan nett.',
     },
     norwegian: {
       heading: 'God på norsk',
@@ -146,7 +146,7 @@ const nn = {
     {
       question: 'Verkar Skald utan nett?',
       answer:
-        'Ja, når talemodellen er lasta ned. Skald lastar han ned frå Hugging Face første gongen appen startar. Etter det går verken lyd eller tekst ut av maskina, og nettet blir brukt berre til å sjå etter ein ny versjon.',
+        'Ja, når talemodellen er lasta ned. Skald lastar han ned frå Hugging Face første gongen appen startar. Etter det blir nettet brukt berre til å sjå etter og hente nye versjonar av Skald. Ingenting du seier, går ut av maskina.',
     },
     {
       question: 'Kan Skald skrive nynorsk?',
@@ -229,7 +229,7 @@ const nb: Texts = {
   points: {
     local: {
       heading: 'Alt blir på maskinen',
-      text: 'Talemodellen transkriberer talen på din egen maskin, og lyden og teksten blir der. Ingenting går til skyen: ingen skytjeneste, ingen sporing. Nettet brukes bare til å laste ned talemodellen og se etter en ny versjon. Når talemodellen er lastet ned, virker Skald helt uten nett.',
+      text: 'Talemodellen transkriberer talen på din egen maskin, og lyden og teksten blir der. Ingenting går til skyen: ingen skytjeneste, ingen sporing. Nettet brukes bare til å laste ned talemodellen og til å se etter og hente nye versjoner av Skald. Ingenting du sier, går ut av maskinen. Når talemodellen er lastet ned, virker Skald helt uten nett.',
     },
     norwegian: {
       heading: 'God på norsk',
@@ -329,7 +329,7 @@ const nb: Texts = {
     {
       question: 'Virker Skald uten nett?',
       answer:
-        'Ja, når talemodellen er lastet ned. Skald laster den ned fra Hugging Face første gang appen starter. Etter det går verken lyd eller tekst ut av maskinen, og nettet brukes bare til å se etter en ny versjon.',
+        'Ja, når talemodellen er lastet ned. Skald laster den ned fra Hugging Face første gang appen starter. Etter det brukes nettet bare til å se etter og hente nye versjoner av Skald. Ingenting du sier, går ut av maskinen.',
     },
     {
       question: 'Kan Skald skrive nynorsk?',
