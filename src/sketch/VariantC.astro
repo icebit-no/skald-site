@@ -1,0 +1,116 @@
+---
+// Variant C: a small chart of speed against word errors for the three models Skald offers, from Skald's own run on
+// Thomas's nynorsk set (src/sketch/measured.ts), each point named with its download. Drawn at build time, no script.
+// The paper's table follows unchanged.
+import Models from '../components/Models.astro';
+import { gb, howMeasured, measured, per100, researchUrl, seconds, tenSeconds } from './measured';
+
+// The plot in the SVG's own units: x is seconds for ten seconds of speech, y word errors per 100 words, 0 at the
+// bottom, so lower and further left is better.
+const plot = { left: 46, right: 344, top: 18, bottom: 194 };
+const xMax = 1.6;
+const yMax = 14;
+const x = (v: number) => plot.left + (v / xMax) * (plot.right - plot.left);
+const y = (v: number) => plot.bottom - (v / yMax) * (plot.bottom - plot.top);
+const xTicks = [0, 0.4, 0.8, 1.2, 1.6];
+const yTicks = [0, 4, 8, 12];
+const points = measured.map((m) => {
+  const px = x(tenSeconds(m));
+  const py = y(m.errors);
+  const left = px > plot.right - 90;
+  // A point whose name would run into another point close to its right is named above itself.
+  const above = measured.some((o) => o !== m && Math.abs(y(o.errors) - py) < 40 && x(tenSeconds(o)) > px && x(tenSeconds(o)) - px < 130);
+  const tx = left ? px - 10 : above ? px - 4 : px + 10;
+  const ty = above ? py - 24 : py - 2;
+  return { m, px, py, left, tx, ty };
+});
+const summary = measured
+  .map((m) => `${m.name}: ${per100(m.errors)} feil per 100 ord, ${seconds(tenSeconds(m))} for 10 s tale, ${gb(m.download)}`)
+  .join('; ');
+const comma = (v: number) => v.toString().replace('.', ',');
+---
+
+<Models lang="nn">
+  <figure class="chart">
+    <figcaption>Fart og feil for modellane i Skald, på nynorsk. Lågare og lenger til venstre er betre.</figcaption>
+    <svg viewBox="0 0 360 236" role="img" aria-label={summary}>
+      <g class="grid">
+        {xTicks.map((t) => <line x1={x(t)} x2={x(t)} y1={plot.top} y2={plot.bottom} />)}
+        {yTicks.map((t) => <line x1={plot.left} x2={plot.right} y1={y(t)} y2={y(t)} />)}
+      </g>
+      <g class="ticks">
+        {xTicks.map((t) => <text x={x(t)} y={plot.bottom + 15} text-anchor="middle">{comma(t)}</text>)}
+        {yTicks.map((t) => <text x={plot.left - 7} y={y(t) + 4} text-anchor="end">{t}</text>)}
+      </g>
+      <text class="axis" x={plot.right} y="232" text-anchor="end">sekund for 10 s tale →</text>
+      <text class="axis" x={plot.left - 7} y="10" text-anchor="start">feil per 100 ord</text>
+      {
+        points.map(({ m, px, py, left, tx, ty }) => (
+          <g class="point">
+            <circle cx={px} cy={py} r="5" />
+            <text x={tx} y={ty} text-anchor={left ? 'end' : 'start'} class="name">{m.name}</text>
+            <text x={tx} y={ty + 14} text-anchor={left ? 'end' : 'start'} class="size">
+              {per100(m.errors)} · {seconds(tenSeconds(m))} · {gb(m.download)}
+            </text>
+          </g>
+        ))
+      }
+    </svg>
+  </figure>
+  <p class="how">
+    {howMeasured} <a href={researchUrl}>Målinga i Skald</a>
+  </p>
+</Models>
+
+<style>
+  .chart {
+    max-width: 34rem;
+    margin: 2.5rem 0 0;
+  }
+
+  figcaption {
+    margin-bottom: 0.75rem;
+    font: 650 1.2rem/1.3 var(--display);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--body);
+  }
+
+  .grid line {
+    stroke: var(--seam);
+    stroke-width: 1;
+  }
+
+  .ticks text,
+  .axis {
+    font-size: 11px;
+    fill: var(--ash);
+  }
+
+  .point circle {
+    fill: var(--gold-hi);
+  }
+
+  .point .name {
+    font-size: 12px;
+    font-weight: 700;
+    fill: var(--bone);
+  }
+
+  .point .size {
+    font-size: 11px;
+    fill: var(--ash);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .how {
+    max-width: 44rem;
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    color: var(--ash);
+  }
+</style>

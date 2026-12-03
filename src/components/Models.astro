@@ -20,6 +20,7 @@ const barWidth = (value: number) => `${((value / scaleMax) * 100).toFixed(2)}%`;
     <span class="runes" aria-hidden="true">{toRunes(text.modelsHeading)}</span>
     <h2 class="section-heading" id="models-heading">{text.modelsHeading}</h2>
     <p class="lead">{text.modelsIntro}</p>
+    <slot />
 
     <table class="models">
       <caption>{text.modelsCaption}</caption>

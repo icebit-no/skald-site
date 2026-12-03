@@ -1,0 +1,145 @@
+---
+// Variant B: one card for each model Skald offers, with three short facts from Skald's own run on Thomas's nynorsk
+// set (src/sketch/measured.ts) and one line on what the run found it best at. The paper's table follows unchanged.
+import Models from '../components/Models.astro';
+import { t } from '../i18n/ui';
+import { models } from '../models';
+import { borrowedTotal, gb, howMeasured, measured, per100, researchUrl, seconds, tenSeconds } from './measured';
+
+const text = t('nn');
+const [whisper, bokfink, nordlyd] = measured;
+const bestAt: Record<string, string> = {
+  'NB-Whisper Large': `Best på engelske ord med nynorsk ending, som «merga» og «pull-requesten»: ${whisper.borrowed} av ${borrowedTotal} rett.`,
+  'NB-ASR Bokfink': 'Raskast og minst.',
+  'Nordlyd 1.7B': `Færrast feil, og klart best om lag 1 m unna: ${per100(nordlyd.atDistance)} mot ${per100(whisper.atDistance)} og ${per100(bokfink.atDistance)}.`,
+};
+---
+
+<Models lang="nn">
+  <h3 class="cards-heading">Modellane i Skald, målte på nynorsk</h3>
+  <ul class="cards">
+    {
+      measured.map((m) => {
+        const model = models.find((x) => x.name === m.name)!;
+        return (
+          <li class:list={['card', { default: model.inSkald === 'default' }]}>
+            <p class="name">
+              <a href={model.url}>{m.name}</a>
+              {model.inSkald && <span class="badge">{text.modelBadges[model.inSkald]}</span>}
+            </p>
+            <dl>
+              <div>
+                <dt>feil per 100 ord</dt>
+                <dd>{per100(m.errors)}</dd>
+              </div>
+              <div>
+                <dt>for 10 s tale</dt>
+                <dd>{seconds(tenSeconds(m))}</dd>
+              </div>
+              <div>
+                <dt>nedlasting</dt>
+                <dd>{gb(m.download)}</dd>
+              </div>
+            </dl>
+            <p class="best">{bestAt[m.name]}</p>
+          </li>
+        );
+      })
+    }
+  </ul>
+  <p class="how">
+    {howMeasured} <a href={researchUrl}>Målinga i Skald</a>
+  </p>
+</Models>
+
+<style>
+  .cards-heading {
+    margin-top: 2.5rem;
+    font: 650 1.2rem/1.3 var(--display);
+  }
+
+  .cards {
+    display: grid;
+    gap: 1rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--seam);
+    border-radius: 6px;
+    background: var(--hearth);
+  }
+
+  .card.default {
+    border-color: var(--gold);
+  }
+
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .name a {
+    color: var(--bone);
+  }
+
+  .badge {
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--gold);
+    border-radius: 3px;
+    font: 500 0.72rem/1.4 var(--mono);
+    color: var(--gold-hi);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  dl div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  dt {
+    font-size: 0.85rem;
+    line-height: 1.3;
+    color: var(--ash);
+  }
+
+  dd {
+    margin: 0;
+    font: 650 1.6rem/1.1 var(--display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .best {
+    font-size: 0.95rem;
+    color: var(--ash);
+  }
+
+  .how {
+    max-width: 44rem;
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    color: var(--ash);
+  }
+
+  @media (min-width: 900px) {
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

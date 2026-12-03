@@ -1,0 +1,48 @@
+---
+// The frame around a sketch of the models section: which variant this is, links to the others, and the section
+// itself below. Nynorsk only; not for the site.
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  variant: 'a' | 'b' | 'c' | '';
+}
+
+const { variant } = Astro.props;
+const variants = [
+  { id: 'a', name: 'A · Tabellen med storleik og fart' },
+  { id: 'b', name: 'B · Eitt kort per modell' },
+  { id: 'c', name: 'C · Fart mot feil' },
+];
+---
+
+<Base lang="nn" path="/" title="Skisse: Talemodellane – Skald" description="Skisser av delen om talemodellane." noindex hasLanguages={false}>
+  <div class="wrap sketch-bar">
+    <p><a href="/skisse/modell">Skisser av «Talemodellane»</a>, berre på nynorsk, ikkje publiserte.</p>
+    <ul>
+      {variants.map((v) => <li>{v.id === variant ? <strong>{v.name}</strong> : <a href={`/skisse/modell/${v.id}`}>{v.name}</a>}</li>)}
+    </ul>
+  </div>
+  <slot />
+</Base>
+
+<style>
+  .sketch-bar {
+    padding-block: 1.25rem;
+    border-bottom: 1px dashed var(--seam);
+    font: 500 0.85rem/1.5 var(--mono);
+    color: var(--ash);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  strong {
+    color: var(--gold-hi);
+  }
+</style>

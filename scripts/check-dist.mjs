@@ -61,7 +61,8 @@ for (const page of pages) {
     }
   }
 
-  if (page !== '/404.html') {
+  // The sketches under /skisse/ are nynorsk only, on a branch that is never merged.
+  if (page !== '/404.html' && !page.startsWith('/skisse/')) {
     for (const lang of ['nn', 'nb', 'x-default']) {
       if (!text.includes(`hreflang="${lang}"`)) problem(page, `no <link rel="alternate" hreflang="${lang}">`);
     }

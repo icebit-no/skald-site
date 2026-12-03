@@ -1,0 +1,46 @@
+---
+import Frame from '../../sketch/Frame.astro';
+import { gb, measured, per100, researchUrl, seconds, tenSeconds } from '../../sketch/measured';
+---
+
+<Frame variant="">
+  <div class="wrap overview">
+    <h1>Talemodellane: tre skisser</h1>
+    <p>
+      Kvar skisse viser delen om talemodellane med meir enn feil per 100 ord på FLEURS. Feila på FLEURS er framleis
+      berre frå artikkelen til Nasjonalbiblioteket. Fart, storleik og feil på nynorsk er Skald si eiga måling av dei
+      tre modellane Skald tilbyr, gjort på same måten for alle tre (<a href={researchUrl}>målinga</a>):
+    </p>
+    <ul>
+      {measured.map((m) => <li>{m.name}: {per100(m.errors)} feil per 100 ord på nynorsk, {seconds(tenSeconds(m))} for 10 s tale, {gb(m.download)}</li>)}
+    </ul>
+    <ul class="links">
+      <li><a href="/skisse/modell/a">A · Tabellen med storleik og fart</a></li>
+      <li><a href="/skisse/modell/b">B · Eitt kort per modell</a></li>
+      <li><a href="/skisse/modell/c">C · Fart mot feil</a></li>
+    </ul>
+  </div>
+</Frame>
+
+<style>
+  .overview {
+    display: grid;
+    gap: 1rem;
+    max-width: 48rem;
+    padding-block: 3rem 5rem;
+  }
+
+  h1 {
+    font: 650 2rem/1.1 var(--display);
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--ash);
+  }
+
+  .links {
+    font-size: 1.2rem;
+  }
+</style>
