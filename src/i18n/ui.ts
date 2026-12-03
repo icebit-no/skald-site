@@ -17,9 +17,9 @@ const thomasNote = {
   signature: 'Helsing Thomas',
 };
 const nn = {
-  title: 'Skald – Du snakkar. Skalden skriv.',
+  title: 'Skald – norsk diktering og tale til tekst med lokal AI',
   description:
-    'Norsk diktering som køyrer på di eiga maskin. Hald inne ein tast, snakk, slepp. Teksten står der markøren er. Talemodellar frå Nasjonalbiblioteket. Gratis og open kjeldekode.',
+    'Gratis tale til tekst på norsk for Mac, Windows og Linux. Hald inne ein tast, snakk, slepp: teksten blir sett inn der markøren er. Lokal AI, nynorsk eller bokmål.',
   languageNav: 'Språk',
 
   kicker: 'Norsk diktering som køyrer på di eiga maskin',
@@ -40,11 +40,11 @@ const nn = {
   points: {
     local: {
       heading: 'Alt blir på maskina',
-      text: 'Talemodellen køyrer på di eiga maskin, og lyden og teksten blir verande der. Ingenting går til skya: ingen skyteneste, inga sporing. Nettet blir brukt berre til å laste ned talemodellen og sjå etter ein ny versjon.',
+      text: 'Talemodellen transkriberer talen på di eiga maskin, og lyden og teksten blir verande der. Ingenting går til skya: ingen skyteneste, inga sporing. Nettet blir brukt berre til å laste ned talemodellen og sjå etter ein ny versjon. Når talemodellen er lasta ned, verkar Skald heilt utan nett.',
     },
     norwegian: {
       heading: 'God på norsk',
-      linked: 'Skald skriv med talemodellane til Nasjonalbiblioteket',
+      linked: 'Skald skriv nynorsk eller bokmål med AI-talemodellane til Nasjonalbiblioteket',
       text: ', trena på norsk tale frå NRK, Stortinget og lydbøker. I Nasjonalbiblioteket si måling gjer NB-Whisper Large 6,6 feil per 100 ord på norsk. Whisper large-v3 frå OpenAI gjer 10,4 i same måling.',
       seeModels: 'Sjå målingane',
     },
@@ -62,7 +62,7 @@ const nn = {
     'Skald kan sjå ut som systemet ditt, anten det er macOS, Windows eller Omarchy, eller som eitt av temaa som følgjer med.',
 
   howHeading: 'Slik verkar det',
-  howIntro: 'Hald inne ein tast, snakk og slepp. Teksten blir sett inn der markøren er.',
+  howIntro: 'Tale til tekst med éin tast: hald han inne, snakk og slepp. Teksten blir sett inn der markøren er.',
   howSteps: [
     { heading: 'Hald inne tasten', text: 'Skald kjem fram nedst på skjermen.' },
     { heading: 'Snakk', text: 'Du ser tida og lyden medan du snakkar.' },
@@ -82,7 +82,7 @@ const nn = {
 
   modelsHeading: 'Talemodellane',
   modelsIntro:
-    'NB-Whisper er Whisper frå OpenAI, trena vidare av Nasjonalbiblioteket på norsk tale. Skald brukar NB-Whisper Large som standard. NB-ASR Bokfink og Nordlyd 1.7B, dei nyaste modellane til Nasjonalbiblioteket, kan du velje i staden.',
+    'NB-Whisper er AI-modellen Whisper frå OpenAI, trena vidare av Nasjonalbiblioteket på norsk tale. Skald brukar NB-Whisper Large som standard. NB-ASR Bokfink og Nordlyd 1.7B, dei nyaste modellane til Nasjonalbiblioteket, kan du velje i staden.',
   // Skald's own measurement of the models it offers, drawn above the paper's table and never on its scale.
   ownCaption: 'Tid og feil på nynorsk for modellane i Skald. Lågare og lenger til venstre er betre.',
   ownErrorsAxis: 'feil per 100 ord',
@@ -134,6 +134,42 @@ const nn = {
   noteCarvingAlt: 'Helleristning: ein mann med hammar og meissel høgg ei rune i ein stein.',
   noteCoffee: 'Spander ein kaffi',
 
+  // «Spørsmål og svar»: each answer says only what Skald's docs/design.md and this page already say. Search engines get
+  // the same questions as FAQPage data (src/seo.ts).
+  faqHeading: 'Spørsmål og svar',
+  faq: [
+    {
+      question: 'Kostar Skald noko?',
+      answer:
+        'Nei. Skald er gratis og open kjeldekode under MIT-lisensen, og talemodellane frå Nasjonalbiblioteket er delte under Apache 2.0-lisensen.',
+    },
+    {
+      question: 'Verkar Skald utan nett?',
+      answer:
+        'Ja, når talemodellen er lasta ned. Skald lastar han ned frå Hugging Face første gongen appen startar. Etter det går verken lyd eller tekst ut av maskina, og nettet blir brukt berre til å sjå etter ein ny versjon.',
+    },
+    {
+      question: 'Kan Skald skrive nynorsk?',
+      answer:
+        'Ja. Under «Skriftspråk» vel du bokmål eller nynorsk, og Skald skriv teksten på det skriftspråket. Menyen og vindauga følgjer same valet.',
+    },
+    {
+      question: 'Kva for maskiner verkar Skald på?',
+      answer:
+        'Mac med Apple Silicon, Windows, og Linux med Wayland, først og fremst Hyprland. Talemodellen reknar på skjermkortet, med Metal på Mac og Vulkan på Windows og Linux. Utan Vulkan-drivar reknar han på prosessoren og brukar lengre tid.',
+    },
+    {
+      question: 'Kva for talemodell brukar Skald?',
+      answer:
+        'NB-Whisper Large frå Nasjonalbiblioteket, som standard. NB-ASR Bokfink og Nordlyd 1.7B, dei nyaste modellane til Nasjonalbiblioteket, kan du velje i staden under Talemodell i innstillingane.',
+    },
+    {
+      question: 'Kan eg rette ord som Skald skriv feil?',
+      answer:
+        'Ja. Ei retting byter ut ord modellen høyrer rett, men skriv feil, til dømes «Post gres SQL» med «PostgreSQL». I «Kenningar» skriv du namn og ord som modellen skal kjenne att. Begge står under Talemodell i innstillingane, og ein AI-agent kan stille dei inn for deg.',
+    },
+  ],
+
   installHeading: 'Installer',
   installNotYet: 'Første versjon er ikkje ute enno. Han kjem snart, og då verkar kommandoane under.',
   installLater: 'Pakkane som er merkte «kjem seinare», er ikkje klare enno.',
@@ -171,9 +207,9 @@ const nn = {
 type Texts = typeof nn;
 
 const nb: Texts = {
-  title: 'Skald – Du snakker. Skalden skriver.',
+  title: 'Skald – norsk diktering og tale til tekst med lokal AI',
   description:
-    'Norsk diktering som kjører på din egen maskin. Hold inne en tast, snakk, slipp. Teksten står der markøren er. Talemodeller fra Nasjonalbiblioteket. Gratis og åpen kildekode.',
+    'Gratis tale til tekst på norsk for Mac, Windows og Linux. Hold inne en tast, snakk, slipp: teksten settes inn der markøren er. Lokal AI, nynorsk eller bokmål.',
   languageNav: 'Språk',
 
   kicker: 'Norsk diktering som kjører på din egen maskin',
@@ -193,11 +229,11 @@ const nb: Texts = {
   points: {
     local: {
       heading: 'Alt blir på maskinen',
-      text: 'Talemodellen kjører på din egen maskin, og lyden og teksten blir der. Ingenting går til skyen: ingen skytjeneste, ingen sporing. Nettet brukes bare til å laste ned talemodellen og se etter en ny versjon.',
+      text: 'Talemodellen transkriberer talen på din egen maskin, og lyden og teksten blir der. Ingenting går til skyen: ingen skytjeneste, ingen sporing. Nettet brukes bare til å laste ned talemodellen og se etter en ny versjon. Når talemodellen er lastet ned, virker Skald helt uten nett.',
     },
     norwegian: {
       heading: 'God på norsk',
-      linked: 'Skald skriver med talemodellene til Nasjonalbiblioteket',
+      linked: 'Skald skriver nynorsk eller bokmål med AI-talemodellene til Nasjonalbiblioteket',
       text: ', trent på norsk tale fra NRK, Stortinget og lydbøker. I Nasjonalbibliotekets måling gjør NB-Whisper Large 6,6 feil per 100 ord på norsk. Whisper large-v3 fra OpenAI gjør 10,4 i samme måling.',
       seeModels: 'Se målingene',
     },
@@ -214,7 +250,7 @@ const nb: Texts = {
     'Skald kan se ut som systemet ditt, enten det er macOS, Windows eller Omarchy, eller som et av temaene som følger med.',
 
   howHeading: 'Slik virker det',
-  howIntro: 'Hold inne en tast, snakk og slipp. Teksten settes inn der markøren er.',
+  howIntro: 'Tale til tekst med én tast: hold den inne, snakk og slipp. Teksten settes inn der markøren er.',
   howSteps: [
     { heading: 'Hold inne tasten', text: 'Skald kommer fram nederst på skjermen.' },
     { heading: 'Snakk', text: 'Du ser tiden og lyden mens du snakker.' },
@@ -232,7 +268,7 @@ const nb: Texts = {
 
   modelsHeading: 'Talemodellene',
   modelsIntro:
-    'NB-Whisper er Whisper fra OpenAI, trent videre av Nasjonalbiblioteket på norsk tale. Skald bruker NB-Whisper Large som standard. NB-ASR Bokfink og Nordlyd 1.7B, Nasjonalbibliotekets nyeste modeller, kan du velge i stedet.',
+    'NB-Whisper er AI-modellen Whisper fra OpenAI, trent videre av Nasjonalbiblioteket på norsk tale. Skald bruker NB-Whisper Large som standard. NB-ASR Bokfink og Nordlyd 1.7B, Nasjonalbibliotekets nyeste modeller, kan du velge i stedet.',
   ownCaption: 'Tid og feil på nynorsk for modellene i Skald. Lavere og lenger til venstre er bedre.',
   ownErrorsAxis: 'feil per 100 ord',
   ownTimeAxis: 'sekunder for 10 s tale',
@@ -282,6 +318,40 @@ const nb: Texts = {
   note: thomasNote,
   noteCarvingAlt: 'Helleristning: en mann med hammer og meisel hugger en rune i en stein.',
   noteCoffee: 'Spander en kaffi',
+
+  faqHeading: 'Spørsmål og svar',
+  faq: [
+    {
+      question: 'Koster Skald noe?',
+      answer:
+        'Nei. Skald er gratis og åpen kildekode under MIT-lisensen, og talemodellene fra Nasjonalbiblioteket er delt under Apache 2.0-lisensen.',
+    },
+    {
+      question: 'Virker Skald uten nett?',
+      answer:
+        'Ja, når talemodellen er lastet ned. Skald laster den ned fra Hugging Face første gang appen starter. Etter det går verken lyd eller tekst ut av maskinen, og nettet brukes bare til å se etter en ny versjon.',
+    },
+    {
+      question: 'Kan Skald skrive nynorsk?',
+      answer:
+        'Ja. Under «Skriftspråk» velger du bokmål eller nynorsk, og Skald skriver teksten på det skriftspråket. Menyen og vinduene følger samme valg.',
+    },
+    {
+      question: 'Hvilke maskiner virker Skald på?',
+      answer:
+        'Mac med Apple Silicon, Windows, og Linux med Wayland, først og fremst Hyprland. Talemodellen regner på skjermkortet, med Metal på Mac og Vulkan på Windows og Linux. Uten Vulkan-driver regner den på prosessoren og bruker lengre tid.',
+    },
+    {
+      question: 'Hvilken talemodell bruker Skald?',
+      answer:
+        'NB-Whisper Large fra Nasjonalbiblioteket, som standard. NB-ASR Bokfink og Nordlyd 1.7B, Nasjonalbibliotekets nyeste modeller, kan du velge i stedet under Talemodell i innstillingene.',
+    },
+    {
+      question: 'Kan jeg rette ord som Skald skriver feil?',
+      answer:
+        'Ja. En retting bytter ut ord modellen hører riktig, men skriver feil, for eksempel «Post gres SQL» med «PostgreSQL». I «Kenningar» skriver du navn og ord som modellen skal kjenne igjen. Begge står under Talemodell i innstillingene, og en AI-agent kan stille dem inn for deg.',
+    },
+  ],
 
   installHeading: 'Installer',
   installNotYet: 'Første versjon er ikke ute ennå. Den kommer snart, og da virker kommandoene under.',

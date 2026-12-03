@@ -56,10 +56,12 @@ const stills = ['hold', 'speak', 'release', 'done'] as const;
 </section>
 
 <style>
+  /* Centred lines of even length, so no word stands alone on the last one. */
   .intro {
     display: grid;
     justify-items: center;
     text-align: center;
+    text-wrap: balance;
   }
 
   .stage {

@@ -23,14 +23,15 @@ npm run check:pages      # serves dist/ as Cloudflare Pages does and checks each
 ```
 
 The build reads Skald's releases from GitHub for «Sagaen» and the download button, so it needs the network;
-`SKALD_RELEASES_FILE=src/fixtures/releases-stable.json npm run build` builds from a fixture instead. The build
-fails when a page lacks its other language, has an inline script or style, loads anything from another host, has a
-broken internal link, names a canonical or alternate address that is not its own on https://skald.icebit.app, is
-missing from `sitemap.xml`, or when `_headers` lacks the security headers or `robots.txt` does not name the sitemap.
-The one inline script it allows is the front page's structured data, `<script type="application/ld+json">`, which
-tells search engines that Skald is a free application for macOS, Windows and Linux: browsers never run a script of
-that type, so the content security policy does not apply to it, and search engines read it only from the page itself.
-How the clips of Skald's pill are recorded is in [scripts/capture/README.md](scripts/capture/README.md).
+`SKALD_RELEASES_FILE=src/fixtures/releases-stable.json npm run build` builds from a fixture instead. The build fails
+when a page lacks its other language, has an inline script or style, loads anything from another host, has a broken
+internal link, names a canonical or alternate address that is not its own on https://skald.icebit.app, is missing from
+`sitemap.xml`, has a FAQPage question or answer it does not show, or when `_headers` lacks the security headers or
+`robots.txt` does not name the sitemap. The one inline script it allows is the front page's structured data,
+`<script type="application/ld+json">`, which tells search engines that Skald is a free application for macOS, Windows
+and Linux and gives them «Spørsmål og svar» as a FAQPage: browsers never run a script of that type, so the content
+security policy does not apply to it, and search engines read it only from the page itself. How the clips of Skald's
+pill are recorded is in [scripts/capture/README.md](scripts/capture/README.md).
 
 The picture a link to the site is shown with, `src/media/share-nn.png` and `share-nb.png` (1200 × 630 px), is the
 hero of the built site standing still, without the language switch and the download buttons. After a change to the

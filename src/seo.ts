@@ -37,9 +37,15 @@ export function sitemap(site: URL | string): string {
 
 export const skaldRepository = 'https://github.com/icebit-no/skald';
 
+export interface Question {
+  question: string;
+  answer: string;
+}
+
 /**
- * Skald as a schema.org SoftwareApplication (https://schema.org/SoftwareApplication), and the site as a WebSite
- * named Skald. The version and the download are named only once a release is out that is not a pre-release.
+ * Skald as a schema.org SoftwareApplication (https://schema.org/SoftwareApplication), the site as a WebSite named
+ * Skald, and the page's questions and answers as a FAQPage. The version and the download are named only once a
+ * release is out that is not a pre-release.
  */
 export function structuredData(options: {
   site: URL | string;
@@ -47,8 +53,9 @@ export function structuredData(options: {
   description: string;
   image: string;
   release: CurrentRelease | undefined;
+  faq?: Question[];
 }): object {
-  const { site, lang, description, image, release } = options;
+  const { site, lang, description, image, release, faq = [] } = options;
   const url = absoluteUrl(site, lang, '/');
   return {
     '@context': 'https://schema.org',
@@ -73,6 +80,20 @@ export function structuredData(options: {
         sameAs: skaldRepository,
         ...(release ? { softwareVersion: release.version, downloadUrl: release.url } : {}),
       },
+      ...(faq.length > 0
+        ? [
+            {
+              '@type': 'FAQPage',
+              url,
+              inLanguage: lang,
+              mainEntity: faq.map(({ question, answer }) => ({
+                '@type': 'Question',
+                name: question,
+                acceptedAnswer: { '@type': 'Answer', text: answer },
+              })),
+            },
+          ]
+        : []),
     ],
   };
 }

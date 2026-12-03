@@ -65,6 +65,23 @@ test('the site says «AI», never «KI»', () => {
   }
 });
 
+test('the text is «satt inn», never «limt inn»', () => {
+  for (const lang of ['nn', 'nb'] as const) {
+    for (const [path, text] of leaves(t(lang))) assert.doesNotMatch(text, /\blim(e|er|t|te)\b/i, `${lang}${path}`);
+  }
+});
+
+test('the title is the same words on both pages', () => {
+  assert.equal(t('nb').title, t('nn').title);
+});
+
+test('«Spørsmål og svar» has four to six questions in each language', () => {
+  for (const lang of ['nn', 'nb'] as const) {
+    const { length } = t(lang).faq;
+    assert.ok(length >= 4 && length <= 6, `${lang}: ${length} questions`);
+  }
+});
+
 test('no text names Skald\'s pill «overlegget»', () => {
   for (const lang of ['nn', 'nb'] as const) {
     for (const [path, text] of leaves(t(lang))) assert.doesNotMatch(text, /overlegg/i, `${lang}${path}`);
