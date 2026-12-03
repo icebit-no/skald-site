@@ -6,6 +6,7 @@ import Models from './Models.astro';
 import Agents from './Agents.astro';
 import How from './How.astro';
 import Note from './Note.astro';
+import Faq from './Faq.astro';
 import Install from './Install.astro';
 import Saga from './Saga.astro';
 import type { Lang } from '../i18n/languages';
@@ -27,6 +28,7 @@ const data = structuredData({
   description: text.description,
   image: new URL('/icon-512.png', site).href,
   release: currentRelease(await releases()),
+  faq: text.faq,
 });
 ---
 
@@ -37,6 +39,7 @@ const data = structuredData({
   <Models lang={lang} />
   <Agents lang={lang} />
   <Note lang={lang} />
+  <Faq lang={lang} />
   <Install lang={lang} />
   <Saga lang={lang} />
 </Base>

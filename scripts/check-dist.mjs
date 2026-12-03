@@ -21,6 +21,16 @@ const html = new Map(pages.map((page) => [page, readFileSync(join(dist, page), '
 const problems = [];
 const problem = (where, text) => problems.push(`${where}: ${text}`);
 
+/** A page's text as a reader sees it: no scripts, no tags, entities read, white space run together. */
+function visibleText(page) {
+  const entities = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#x27': "'" };
+  return page
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, name) => entities[name])
+    .replace(/\s+/g, ' ');
+}
+
 /** The address a page file is served at: /index.html is /, /nb.html is /nb. */
 const address = (page) => (page === '/index.html' ? '/' : page.replace(/\.html$/, ''));
 const pageAt = new Map(pages.map((page) => [address(page), page]));
@@ -48,10 +58,21 @@ for (const page of pages) {
     if (!/\ssrc=/.test(tag) && tag !== '<script type="application/ld+json">') problem(page, `inline script ${tag}`);
   }
   for (const [, json] of text.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    let data;
     try {
-      JSON.parse(json);
+      data = JSON.parse(json);
     } catch (error) {
       problem(page, `JSON-LD that is not JSON: ${error.message}`);
+      continue;
+    }
+    // Search engines take FAQPage data only when the page shows each question and answer as it stands there.
+    const visible = visibleText(text);
+    for (const faq of (data['@graph'] ?? [data]).filter((node) => node['@type'] === 'FAQPage')) {
+      for (const { name, acceptedAnswer } of faq.mainEntity ?? []) {
+        for (const said of [name, acceptedAnswer?.text]) {
+          if (!said || !visible.includes(said)) problem(page, `FAQPage says «${said}», which the page does not show`);
+        }
+      }
     }
   }
   if (/<style\b/.test(text)) problem(page, 'inline <style>');
@@ -206,4 +227,4 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-console.log(`check-dist: ${pages.length} pages, both languages, each with its canonical and alternate addresses, all in sitemap.xml; no inline script or style but JSON-LD, nothing from other hosts, every internal link and fragment leads somewhere; _headers has the content security policy and the cache rules in ${rules.length} rules.`);
+console.log(`check-dist: ${pages.length} pages, both languages, each with its canonical and alternate addresses, all in sitemap.xml; no inline script or style but JSON-LD, whose questions the page shows; nothing from other hosts, every internal link and fragment leads somewhere; _headers has the content security policy and the cache rules in ${rules.length} rules.`);

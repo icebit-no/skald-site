@@ -55,6 +55,20 @@ test('the picture a link is shown with is a PNG of 1200 × 630 px in each langua
   }
 });
 
+test('the questions and answers go to search engines as a FAQPage, and none goes without them', () => {
+  const faq = [{ question: 'Kostar Skald noko?', answer: 'Nei.' }];
+  const graph = (questions?: typeof faq) =>
+    (structuredData({ site, lang: 'nn', description: '', image: '', release: undefined, faq: questions }) as {
+      '@graph': Record<string, unknown>[];
+    })['@graph'];
+  const page = graph(faq).find((node) => node['@type'] === 'FAQPage');
+  assert.deepEqual(page?.mainEntity, [
+    { '@type': 'Question', name: 'Kostar Skald noko?', acceptedAnswer: { '@type': 'Answer', text: 'Nei.' } },
+  ]);
+  assert.equal(page?.inLanguage, 'nn');
+  assert.ok(!graph().some((node) => node['@type'] === 'FAQPage'));
+});
+
 test('no text in the JSON-LD can close its script block', () => {
   const json = jsonLd({ name: '</script><script>alert(1)</script>' });
   assert.ok(!json.includes('<'));
