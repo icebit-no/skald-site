@@ -51,6 +51,11 @@ export function toReleases(list: GitHubRelease[]): Release[] {
     .sort((a, b) => b.published.getTime() - a.published.getTime());
 }
 
+/** The releases that are not pre-releases, in the order given. */
+export function fullReleases(list: Release[]): Release[] {
+  return list.filter((release) => !release.prerelease);
+}
+
 /** A token raises GitHub's limit for the build machine; without one the request is made anonymously. */
 function token(): string | undefined {
   return process.env.GITHUB_TOKEN?.trim() || undefined;
