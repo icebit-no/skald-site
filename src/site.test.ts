@@ -48,6 +48,17 @@ test("Thomas's note is written in both languages or in neither, signed «Helsing
   assert.deepEqual(t('nb').note, t('nn').note, 'both pages show the same note, in Thomas\'s nynorsk');
 });
 
+test("Thomas's note says Skald is free, and leaves the coffee to the link under it", () => {
+  for (const lang of ['nn', 'nb'] as const) {
+    const { note, noteCoffee } = t(lang);
+    if (note.paragraphs.length === 0) continue;
+    assert.equal(note.paragraphs.at(-1), 'Skald er gratis og blir verande gratis.', `${lang}: the last paragraph`);
+    for (const paragraph of note.paragraphs) assert.doesNotMatch(paragraph, /kaffi/i, `${lang}: ${paragraph}`);
+    assert.match(noteCoffee, /kaffi/, `${lang}: the link`);
+  }
+  assert.notEqual(buyMeACoffeeUrl, '', 'the link under the note has an address');
+});
+
 test('the site\'s own words say «KI», never «AI»; Thomas\'s note keeps his words, and the AI lab keeps its name', () => {
   for (const lang of ['nn', 'nb'] as const) {
     for (const [path, text] of leaves(t(lang))) {

@@ -12,7 +12,7 @@ const thomasNote = {
     'Skald vart til for å løyse mitt eige behov, å tolke nynorsk tale med diverse innslag av utviklar-engelsk til tekst så riktig som mogleg. På tvers av alle plattformane eg er på i dag (macOS, Windows, Linux), med minst mogleg oppsett og knot, og 100% lokalt.',
     'I starten testa eg ut forskjellige applikasjonar, plugins og diverse. Der er fleire gode alternativ, men mange er knotete å sette opp, fungerer berre på ein plattform, eller klarer ikkje å forstå mi personlege blanding av nynorsk og utviklar-engelsk. Undervegs så oppdaga eg talemodellane til Nasjonalbiblioteket, og dei gav gode resultat til mitt bruk. Nasjonalbiblioteket AI Lab jobbar aktivt med desse modellane, og det vert spennande å følge med på arbeidet deira framover.',
     'Skald er laga 100% med AI (Claude Code). Talemodellane er utvikla av Nasjonalbiblioteket AI Lab.',
-    'Skald er gratis og blir verande gratis. Men eg seier aldri nei til ein kopp kaffi 😉☕️',
+    'Skald er gratis og blir verande gratis.',
   ],
   signature: 'Helsing Thomas',
 };
@@ -143,7 +143,6 @@ const nn = {
   sagaHeading: 'Sagaen',
   sagaNone: 'Ingen versjonar enno. Den første kjem snart.',
   sagaAllOnGitHub: 'Versjonane på GitHub',
-  sagaPrerelease: 'Førehandsversjon',
   sagaReadOnGitHub: 'Les på GitHub',
 
   footerFree: 'Skald er gratis og open kjeldekode under MIT-lisensen.',
@@ -283,7 +282,6 @@ const nb: Texts = {
   sagaHeading: 'Sagaen',
   sagaNone: 'Ingen versjoner ennå. Den første kommer snart.',
   sagaAllOnGitHub: 'Versjonene på GitHub',
-  sagaPrerelease: 'Forhåndsversjon',
   sagaReadOnGitHub: 'Les på GitHub',
 
   footerFree: 'Skald er gratis og åpen kildekode under MIT-lisensen.',
