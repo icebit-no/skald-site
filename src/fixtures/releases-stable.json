@@ -110,6 +110,10 @@
         "browser_download_url": "https://github.com/icebit-no/skald/releases/download/v0.1.0/Skald-0.1.0.zip"
       },
       {
+        "name": "Skald-0.1.0-setup.exe",
+        "browser_download_url": "https://github.com/icebit-no/skald/releases/download/v0.1.0/Skald-0.1.0-setup.exe"
+      },
+      {
         "name": "skald-0.1.0-windows-x86_64.zip",
         "browser_download_url": "https://github.com/icebit-no/skald/releases/download/v0.1.0/skald-0.1.0-windows-x86_64.zip"
       },

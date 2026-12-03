@@ -42,7 +42,8 @@ const label = (way: Way) => {
               way.kind === 'download' ? (
                 <p class="way">
                   {label(way)} <a class="file" href={way.url}>{way.file}</a>{system.id === 'macos' && <>, {text.forAppleSilicon}</>}
-                  {way.image && <>. {text.dragToApplications}</>}
+                  {way.form === 'image' && <>. {text.dragToApplications}</>}
+                  {way.form === 'setup' && <>. {text.runSetup}</>}
                 </p>
               ) : (
                 <div class:list={['package', { later: !way.ready }]}>
