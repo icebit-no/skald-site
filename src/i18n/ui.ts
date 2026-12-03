@@ -83,6 +83,15 @@ const nn = {
   modelsHeading: 'Talemodellane',
   modelsIntro:
     'NB-Whisper er Whisper frå OpenAI, trena vidare av Nasjonalbiblioteket på norsk tale. Skald brukar NB-Whisper Large som standard. NB-ASR Bokfink og Nordlyd 1.7B, dei nyaste modellane til Nasjonalbiblioteket, kan du velje i staden.',
+  // Skald's own measurement of the models it offers, drawn above the paper's table and never on its scale.
+  ownCaption: 'Tid og feil på nynorsk for modellane i Skald. Lågare og lenger til venstre er betre.',
+  ownErrorsAxis: 'feil per 100 ord',
+  ownTimeAxis: 'sekund for 10 s tale',
+  ownPoint: (name: string, errors: string, time: string, size: string) =>
+    `${name}: ${errors} feil per 100 ord, ${time} for 10 s tale, ${size} å laste ned`,
+  ownNote:
+    'Skald si eiga måling, ikkje Nasjonalbiblioteket si: Thomas las 60 nynorske setningar med tre mikrofonar (USB, innebygd og om lag 1 m unna), 180 opptak og 1 893 ord, og Skald skreiv dei med kvar modell på ein Mac med M4 Pro og 48 GB minne, 2. desember 2026. Tida er kor lenge modellen arbeider med ti sekund tale, storleiken er fila Skald lastar ned. Tala kan ikkje samanliknast med FLEURS-tala under.',
+  ownNoteLink: 'Målinga i Skald',
   modelsCaption: 'Feil per 100 ord på FLEURS, lågare er betre',
   modelColumn: 'Modell',
   errorsColumn: 'Feil per 100 ord',
@@ -222,6 +231,14 @@ const nb: Texts = {
   modelsHeading: 'Talemodellene',
   modelsIntro:
     'NB-Whisper er Whisper fra OpenAI, trent videre av Nasjonalbiblioteket på norsk tale. Skald bruker NB-Whisper Large som standard. NB-ASR Bokfink og Nordlyd 1.7B, Nasjonalbibliotekets nyeste modeller, kan du velge i stedet.',
+  ownCaption: 'Tid og feil på nynorsk for modellene i Skald. Lavere og lenger til venstre er bedre.',
+  ownErrorsAxis: 'feil per 100 ord',
+  ownTimeAxis: 'sekunder for 10 s tale',
+  ownPoint: (name: string, errors: string, time: string, size: string) =>
+    `${name}: ${errors} feil per 100 ord, ${time} for 10 s tale, ${size} å laste ned`,
+  ownNote:
+    'Skalds egen måling, ikke Nasjonalbibliotekets: Thomas leste 60 nynorske setninger med tre mikrofoner (USB, innebygd og omtrent 1 m unna), 180 opptak og 1 893 ord, og Skald skrev dem med hver modell på en Mac med M4 Pro og 48 GB minne, 2. desember 2026. Tiden er hvor lenge modellen arbeider med ti sekunder tale, størrelsen er filen Skald laster ned. Tallene kan ikke sammenlignes med FLEURS-tallene under.',
+  ownNoteLink: 'Målingen i Skald',
   modelsCaption: 'Feil per 100 ord på FLEURS, lavere er bedre',
   modelColumn: 'Modell',
   errorsColumn: 'Feil per 100 ord',
