@@ -186,6 +186,10 @@ const nn = {
   runSetup:
     'Køyr fila. Ho installerer Skald for deg utan å spørje etter administrator. Fila er ikkje signert enno, så Windows åtvarar: vel «Meir informasjon» og så «Køyr likevel».',
   orBuild: 'Eller bygg Skald frå kjeldekoden.',
+  // The address and the link to a new issue stand between these words.
+  feedbackAsk: 'Fann du ein feil, eller saknar du noko? Skriv til',
+  feedbackOr: 'eller',
+  feedbackIssue: 'opne ei sak på GitHub',
 
   sagaHeading: 'Sagaen',
   sagaNone: 'Ingen versjonar enno. Den første kjem snart.',
@@ -195,6 +199,7 @@ const nn = {
   footerFree: 'Skald er gratis og open kjeldekode under MIT-lisensen.',
   footerSkaldSource: 'Kjeldekoden til Skald',
   footerSiteSource: 'Kjeldekoden til denne sida',
+  footerFeedback: 'Tilbakemelding til skald@icebit.no',
   footerModels: 'Talemodellar frå Nasjonalbiblioteket (Apache 2.0).',
   footerFonts: 'Skrifter: Eczar, Alegreya Sans, Noto Sans Runic og IBM Plex Mono (SIL Open Font License).',
   footerNoTracking: 'Ingen sporing, ingen informasjonskapslar.',
@@ -369,6 +374,9 @@ const nb: Texts = {
   runSetup:
     'Kjør filen. Den installerer Skald for deg uten å spørre etter administrator. Filen er ikke signert ennå, så Windows advarer: velg «Mer informasjon» og så «Kjør likevel».',
   orBuild: 'Eller bygg Skald fra kildekoden.',
+  feedbackAsk: 'Fant du en feil, eller savner du noe? Skriv til',
+  feedbackOr: 'eller',
+  feedbackIssue: 'åpne en sak på GitHub',
 
   sagaHeading: 'Sagaen',
   sagaNone: 'Ingen versjoner ennå. Den første kommer snart.',
@@ -378,6 +386,7 @@ const nb: Texts = {
   footerFree: 'Skald er gratis og åpen kildekode under MIT-lisensen.',
   footerSkaldSource: 'Kildekoden til Skald',
   footerSiteSource: 'Kildekoden til denne siden',
+  footerFeedback: 'Tilbakemelding til skald@icebit.no',
   footerModels: 'Talemodeller fra Nasjonalbiblioteket (Apache 2.0).',
   footerFonts: 'Skrifter: Eczar, Alegreya Sans, Noto Sans Runic og IBM Plex Mono (SIL Open Font License).',
   footerNoTracking: 'Ingen sporing, ingen informasjonskapsler.',

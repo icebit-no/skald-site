@@ -1,6 +1,7 @@
 ---
 import { languageNames, languages, pageUrl, type Lang } from '../i18n/languages';
 import { t } from '../i18n/ui';
+import { feedbackAddress } from '../feedback';
 
 interface Props {
   lang: Lang;
@@ -19,6 +20,7 @@ const text = t(lang);
     <ul class="links">
       <li><a href="https://github.com/icebit-no/skald">{text.footerSkaldSource}</a></li>
       <li><a href="https://github.com/icebit-no/skald-site">{text.footerSiteSource}</a></li>
+      <li><a href={`mailto:${feedbackAddress}`}>{text.footerFeedback}</a></li>
       {
         languages
           .filter((l) => l !== lang)
