@@ -169,6 +169,11 @@ const nn = {
       answer:
         'Ja. Ei retting byter ut ord modellen høyrer rett, men skriv feil, til dømes «Post gres SQL» med «PostgreSQL». I «Kenningar» skriv du namn og ord som modellen skal kjenne att. Begge står under Talemodell i innstillingane, og ein AI-agent kan stille dei inn for deg.',
     },
+    {
+      question: 'Er Skald laga med AI?',
+      answer:
+        'Ja, skamlaust. All koden, teksten og teikningane er laga av AI (Claude). Ei leiarøkt held planen, gjev kvar pull request til ei eiga AI-økt og les gjennom det som kjem tilbake, medan Thomas tek avgjerdene og prøver versjonane på Mac, Windows og Linux. Mykje av testinga gjekk på autopilot: Claude startar sin eigen Skald på ein annan tast, køyrer testane på alle tre systema og måler talemodellane på innspelt tale. Frå første commit 27. november til versjon 0.1.0 gjekk det seks dagar, og dei første ti dagane vart 185 pull requests merga. Claude skreiv om lag 11 millionar tokens og las over 3 milliardar. AI-laga programvare har dårleg rykte, men Thomas trong Skald sjølv, og AI skreiv han i full fart.',
+    },
   ],
 
   installHeading: 'Installer',
@@ -363,6 +368,11 @@ const nb: Texts = {
       question: 'Kan jeg rette ord som Skald skriver feil?',
       answer:
         'Ja. En retting bytter ut ord modellen hører riktig, men skriver feil, for eksempel «Post gres SQL» med «PostgreSQL». I «Kenningar» skriver du navn og ord som modellen skal kjenne igjen. Begge står under Talemodell i innstillingene, og en AI-agent kan stille dem inn for deg.',
+    },
+    {
+      question: 'Er Skald laget med AI?',
+      answer:
+        'Ja, skamløst. All koden, teksten og tegningene er laget av AI (Claude). En lederøkt holder planen, gir hver pull request til en egen AI-økt og leser gjennom det som kommer tilbake, mens Thomas tar beslutningene og prøver versjonene på Mac, Windows og Linux. Mye av testingen gikk på autopilot: Claude starter sin egen Skald på en annen tast, kjører testene på alle tre systemene og måler talemodellene på innspilt tale. Fra første commit 27. november til versjon 0.1.0 gikk det seks dager, og de første ti dagene ble 185 pull requests merget. Claude skrev om lag 11 millioner tokens og leste over 3 milliarder. AI-laget programvare har dårlig rykte, men Thomas trengte Skald selv, og AI skrev den i full fart.',
     },
   ],
 
