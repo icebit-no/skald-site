@@ -22,6 +22,12 @@
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
+# The install script, as text: a browser shows it to be read before it is run, where application/x-sh, the type
+# Pages gives a .sh file, would download it. curl takes it either way.
+/install.sh
+  ! Content-Type
+  Content-Type: text/plain; charset=utf-8
+
 # The project's own addresses on pages.dev are copies of skald.icebit.app; search engines keep to the original.
 https://:project.pages.dev/*
   X-Robots-Tag: noindex

@@ -38,6 +38,15 @@ export const packages: Record<SystemId, { id: PackageId; tool: string; lines: st
   linux: [{ id: 'aur', tool: 'AUR', lines: ['yay -S skald-bin'] }],
 };
 
+/**
+ * The line that installs Skald from a terminal where the site has a script for the system (public/install.sh): it
+ * puts the release in the user's own folder, where Skald updates itself. Offered once the release has the system's
+ * file, which the script installs.
+ */
+export const installScripts: Partial<Record<SystemId, string>> = {
+  linux: 'curl -fsSL https://skald.icebit.app/install.sh | sh',
+};
+
 export interface Download {
   file: string;
   url: string;
@@ -113,23 +122,32 @@ export function currentRelease(list: Release[]): CurrentRelease | undefined {
   return { version, url: release.url, files };
 }
 
-/** One way to install on a system: a package's commands, or the release's file. */
+/** One way to install on a system: the site's install script, a package's commands, or the release's file. */
 export type Way =
+  | { kind: 'script'; lines: string[]; first: boolean }
   | { kind: 'package'; id: PackageId; tool: string; lines: string[]; ready: boolean; first: boolean }
   | ({ kind: 'download'; first: boolean } & Download);
 
 /**
- * The ways to install on a system, as its install card lists them: the packages that are there, then the release's
- * file, then the packages still to come. A Mac's disk image and a Windows setup come before the packages, since that
- * is how each system installs an app. `first` marks the way the card opens with («Med …»); the rest say «Eller …».
+ * The ways to install on a system, as its install card lists them: the site's install script, the packages that are
+ * there, then the release's file, then the packages still to come. A Mac's disk image and a Windows setup come before
+ * the packages, since that is how each system installs an app. `first` marks the way the card opens with («Med …»);
+ * the rest say «Eller …».
  */
-export function waysFor(system: SystemId, release: CurrentRelease | undefined, ready = packageReady): Way[] {
+export function waysFor(
+  system: SystemId,
+  release: CurrentRelease | undefined,
+  ready = packageReady,
+  scripts = installScripts,
+): Way[] {
   const list = packages[system].map((p) => ({ kind: 'package' as const, ...p, ready: ready[p.id], first: false }));
   const file = release?.files[system];
   const download: Way[] = file ? [{ kind: 'download', ...file, first: false }] : [];
+  const line = scripts[system];
+  const script: Way[] = file && line ? [{ kind: 'script', lines: [line], first: false }] : [];
   const available: Way[] = file && file.form !== 'archive'
-    ? [...download, ...list.filter((p) => p.ready)]
-    : [...list.filter((p) => p.ready), ...download];
+    ? [...script, ...download, ...list.filter((p) => p.ready)]
+    : [...script, ...list.filter((p) => p.ready), ...download];
   if (available.length > 0) available[0] = { ...available[0], first: true };
   return [...available, ...list.filter((p) => !p.ready)];
 }

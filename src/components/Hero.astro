@@ -4,7 +4,7 @@ import heroScript from '../scripts/hero.js?url';
 import Wordmark from './Wordmark.astro';
 import { languageNames, languages, pageUrl, type Lang } from '../i18n/languages';
 import { t } from '../i18n/ui';
-import { currentRelease, systems } from '../downloads';
+import { currentRelease, installScripts, systems } from '../downloads';
 import { releases } from '../releases';
 
 interface Props {
@@ -14,11 +14,13 @@ interface Props {
 const { lang } = Astro.props;
 const text = t(lang);
 // The button follows the releases: until one is out that is not a pre-release, it leads to the system's install
-// commands and says the first version is coming; then it is that release's file for the system, or the release's
-// page where the release has no file for it. The other systems are named under it, each linking to its commands.
+// commands and says the first version is coming; then it is that release's file for the system, its install line
+// where the site has a script for the system, or the release's page where the release has no file for it. The other
+// systems are named under it, each linking to its commands.
 const release = currentRelease(await releases());
 const button = (id: (typeof systems)[number]['id']) => {
   const file = release?.files[id];
+  if (file && installScripts[id]) return { href: `#${id}`, note: text.versionWithLine(release!.version) };
   if (file) return { href: file.url, note: text.downloadVersion(release!.version) };
   if (release) return { href: release.url, note: text.versionOnGitHub(release.version) };
   return { href: `#${id}`, note: text.firstReleaseComing };

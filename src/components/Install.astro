@@ -5,6 +5,7 @@ import { t } from '../i18n/ui';
 import { releases, releasesUrl } from '../releases';
 import { currentRelease, packageReady, systems, waysFor, type Way } from '../downloads';
 import { feedbackAddress, newIssueUrl } from '../feedback';
+import copyScript from '../scripts/copy.js?url';
 
 interface Props {
   lang: Lang;
@@ -16,6 +17,7 @@ const text = t(Astro.props.lang);
 const release = currentRelease(await releases());
 const marked = Object.values(packageReady).some((ready) => !ready);
 const label = (way: Way) => {
+  if (way.kind === 'script') return text.withLine;
   if (way.kind === 'download') return way.first ? text.download : text.orDownload;
   if (way.id === 'aur') return way.first || !way.ready ? text.fromAur : text.orFromAur;
   return way.first || !way.ready ? text.withTool(way.tool) : text.orWithTool(way.tool);
@@ -45,14 +47,26 @@ const label = (way: Way) => {
                   {label(way)} <a class="file" href={way.url}>{way.file}</a>{system.id === 'macos' && <>, {text.forAppleSilicon}</>}
                   {way.form === 'image' && <>. {text.dragToApplications}</>}
                   {way.form === 'setup' && <>. {text.runSetup}</>}
+                  {way.form === 'archive' && system.id === 'linux' && <>. {text.unpackToLocal}</>}
                 </p>
               ) : (
-                <div class:list={['package', { later: !way.ready }]}>
+                <div class:list={['package', { later: way.kind === 'package' && !way.ready }]}>
                   <p class="way">
                     {label(way)}
-                    {!way.ready && <span class="mark">{text.later}</span>}
+                    {way.kind === 'package' && !way.ready && <span class="mark">{text.later}</span>}
                   </p>
-                  <pre><code>{way.lines.map((command) => <span class="line"><span class="prompt" aria-hidden="true">$ </span>{command}</span>)}</code></pre>
+                  <div class="command">
+                    <pre><code>{way.lines.map((command) => <span class="line"><span class="prompt" aria-hidden="true">$ </span>{command}</span>)}</code></pre>
+                    {/* Shown by scripts/copy.js, since without a script the button would do nothing. */}
+                    {(way.kind === 'script' || way.ready) && (
+                      <button type="button" class="copy" data-copy={way.lines.join('\n')} data-copied={text.copied} aria-live="polite" hidden>{text.copy}</button>
+                    )}
+                  </div>
+                  {way.kind === 'script' && (
+                    <p class="note">
+                      {text.scriptNote} <a href="/install.sh">{text.readScript}</a>.
+                    </p>
+                  )}
                 </div>
               ),
             )}
@@ -70,6 +84,7 @@ const label = (way: Way) => {
       <a href={newIssueUrl}>{text.feedbackIssue}</a>.
     </p>
   </div>
+  <script is:inline defer src={copyScript}></script>
 </section>
 
 <style>
@@ -127,8 +142,47 @@ const label = (way: Way) => {
     color: var(--ash);
   }
 
-  pre {
+  /* A command, with its «Kopier» button beside it. */
+  .command {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
     margin-top: 0.4rem;
+  }
+
+  .command pre {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .copy {
+    flex: none;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--seam);
+    border-radius: 4px;
+    background: var(--soot);
+    color: var(--bone);
+    font: 500 0.8rem/1 var(--mono);
+    cursor: pointer;
+  }
+
+  .copy:hover,
+  .copy:focus-visible {
+    border-color: var(--gold);
+    color: var(--gold-hi);
+  }
+
+  .copy[hidden] {
+    display: none;
+  }
+
+  .note {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--ash);
+  }
+
+  pre {
     padding: 0.75rem 0.9rem;
     border-radius: 4px;
     background: var(--soot);
