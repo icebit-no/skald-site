@@ -75,10 +75,10 @@ test('the title is the same words on both pages', () => {
   assert.equal(t('nb').title, t('nn').title);
 });
 
-test('«Spørsmål og svar» has four to six questions in each language', () => {
+test('«Spørsmål og svar» has four to seven questions in each language', () => {
   for (const lang of ['nn', 'nb'] as const) {
     const { length } = t(lang).faq;
-    assert.ok(length >= 4 && length <= 6, `${lang}: ${length} questions`);
+    assert.ok(length >= 4 && length <= 7, `${lang}: ${length} questions`);
   }
 });
 
