@@ -32,6 +32,7 @@ const nn = {
   firstReleaseComing: 'Første versjon kjem snart',
   downloadVersion: (version: string) => `Last ned versjon ${version}`,
   versionOnGitHub: (version: string) => `Versjon ${version} på GitHub`,
+  versionWithLine: (version: string) => `Versjon ${version}, med éi linje i terminalen`,
   sourceOnGitHub: 'Kjeldekode på GitHub',
 
   pointsHeading: 'Kva Skald gjer',
@@ -185,6 +186,12 @@ const nn = {
   dragToApplications: 'Opne fila og dra Skald til Applications.',
   runSetup:
     'Køyr fila. Ho installerer Skald for deg utan å spørje etter administrator. Fila er ikkje signert enno, så Windows åtvarar: vel «Meir informasjon» og så «Køyr likevel».',
+  withLine: 'Med éi linje i terminalen:',
+  scriptNote: 'Skriptet legg Skald i ~/.local hos deg og sjekkar signaturen på nedlastinga. Derifrå oppdaterer Skald seg sjølv.',
+  readScript: 'Les skriptet',
+  unpackToLocal: 'Pakk ut fila og kopier det som ligg i usr/, til ~/.local, så oppdaterer Skald seg sjølv.',
+  copy: 'Kopier',
+  copied: 'Kopiert',
   orBuild: 'Eller bygg Skald frå kjeldekoden.',
   // The address and the link to a new issue stand between these words.
   feedbackAsk: 'Fann du ein feil, eller saknar du noko? Skriv til',
@@ -227,6 +234,7 @@ const nb: Texts = {
   firstReleaseComing: 'Første versjon kommer snart',
   downloadVersion: (version: string) => `Last ned versjon ${version}`,
   versionOnGitHub: (version: string) => `Versjon ${version} på GitHub`,
+  versionWithLine: (version: string) => `Versjon ${version}, med én linje i terminalen`,
   sourceOnGitHub: 'Kildekode på GitHub',
 
   pointsHeading: 'Hva Skald gjør',
@@ -373,6 +381,12 @@ const nb: Texts = {
   dragToApplications: 'Åpne filen og dra Skald til Applications.',
   runSetup:
     'Kjør filen. Den installerer Skald for deg uten å spørre etter administrator. Filen er ikke signert ennå, så Windows advarer: velg «Mer informasjon» og så «Kjør likevel».',
+  withLine: 'Med én linje i terminalen:',
+  scriptNote: 'Skriptet legger Skald i ~/.local hos deg og sjekker signaturen på nedlastingen. Derfra oppdaterer Skald seg selv.',
+  readScript: 'Les skriptet',
+  unpackToLocal: 'Pakk ut filen og kopier det som ligger i usr/, til ~/.local, så oppdaterer Skald seg selv.',
+  copy: 'Kopier',
+  copied: 'Kopiert',
   orBuild: 'Eller bygg Skald fra kildekoden.',
   feedbackAsk: 'Fant du en feil, eller savner du noe? Skriv til',
   feedbackOr: 'eller',

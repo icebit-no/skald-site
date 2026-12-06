@@ -3,7 +3,7 @@
 The site of [Skald](https://github.com/icebit-no/skald), Norwegian push-to-talk dictation that runs on your own
 machine. Nynorsk at `/`, bokmål at `/nb`. What the site shows is described in Skald's `docs/design.md`, section Site.
 
-It is a static site built with [Astro](https://astro.build): HTML, CSS, images and three small scripts, served as
+It is a static site built with [Astro](https://astro.build): HTML, CSS, images and four small scripts, served as
 files by Cloudflare Pages. There is no server code: no Pages Functions, no Worker, no database, no forms and no
 cookies, and the page loads nothing from any other host.
 
@@ -37,6 +37,25 @@ The picture a link to the site is shown with, `src/media/share-nn.png` and `shar
 hero of the built site standing still, without the language switch and the download buttons. After a change to the
 hero, `npm run build` and then `node scripts/share-image.mjs` make it again; the script needs Google Chrome and
 ImageMagick.
+
+## The install script
+
+`public/install.sh` is served at https://skald.icebit.app/install.sh, and the Linux card and the Linux download
+button offer it as one line, `curl -fsSL https://skald.icebit.app/install.sh | sh` (`installScripts` in
+`src/downloads.ts`), with a «Kopier» button beside it. It installs Skald's newest release for the user alone: it
+unpacks the Linux tarball into `~/.local` as it lies under `usr/`, where Skald updates itself (D-99 in Skald's
+`docs/decisions.md`). Before anything is installed it checks the download as Skald checks an update: the tarball
+against the release's `SHA256SUMS`, and `SHA256SUMS` against its Ed25519 signature by the key in the script, the
+newest line of `crates/skald-release/update-keys.txt` in icebit-no/skald. When Skald's releases are signed with a new
+key, the key in the script changes with them. It needs `curl`, `tar`, `sha256sum`, `base64` and OpenSSL 3, and
+speaks bokmål, as Skald's own command line does. `SKALD_VERSION=0.1.3` installs that version. `_headers` serves it
+as `text/plain`, so «Les skriptet» shows it in the browser.
+
+To try it against the real releases without touching your own `~/.local`:
+
+```sh
+HOME=$(mktemp -d) sh public/install.sh
+```
 
 ## Deploy
 

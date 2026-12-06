@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { currentRelease, fileNames, packageReady, waysFor } from './downloads.ts';
+import { currentRelease, fileNames, installScripts, packageReady, waysFor } from './downloads.ts';
 import { toReleases, type GitHubRelease, type Release } from './releases.ts';
 
 const fixture = (name: string): Release[] =>
@@ -105,13 +105,34 @@ test('winget and the AUR wait for their flag, and are listed last, marked', () =
 
 test("with a release out, each card offers the release's file after the packages that are there, the Mac's disk image and the Windows setup before them", () => {
   const release = currentRelease(fixture('releases-stable'));
-  const summary = (system: 'macos' | 'windows' | 'linux', ready = packageReady) =>
-    waysFor(system, release, ready).map((way) => `${way.kind === 'package' ? way.id : 'file'}${way.first ? '*' : ''}`);
+  const summary = (system: 'macos' | 'windows' | 'linux', ready = packageReady, scripts = installScripts) =>
+    waysFor(system, release, ready, scripts).map(
+      (way) => `${way.kind === 'package' ? way.id : way.kind === 'script' ? 'script' : 'file'}${way.first ? '*' : ''}`,
+    );
   assert.deepEqual(summary('macos'), ['file*', 'homebrew']);
   assert.deepEqual(summary('windows'), ['file*', 'scoop', 'winget']);
-  assert.deepEqual(summary('linux'), ['file*', 'aur']);
-  // Once the lead turns the flags on, winget and the AUR come back in the plan's order.
+  assert.deepEqual(summary('linux'), ['script*', 'file', 'aur']);
+  // Once the lead turns the flags on, winget and the AUR come back in the plan's order, after the install line.
   const all = { homebrew: true, winget: true, scoop: true, aur: true };
   assert.deepEqual(summary('windows', all), ['file*', 'winget', 'scoop']);
-  assert.deepEqual(summary('linux', all), ['aur*', 'file']);
+  assert.deepEqual(summary('linux', all), ['script*', 'aur', 'file']);
+  assert.deepEqual(summary('linux', all, {}), ['aur*', 'file']);
+});
+
+test('the install line is offered only where the release has the file it installs', () => {
+  const [release] = fixture('releases-stable').filter((r) => r.tag === 'v0.1.0');
+  const withoutLinux = { ...release, assets: release.assets.filter((a) => !fileNames('0.1.0').linux.includes(a.name)) };
+  assert.ok(!waysFor('linux', currentRelease([withoutLinux])).some((way) => way.kind === 'script'));
+  assert.ok(!waysFor('linux', undefined).some((way) => way.kind === 'script'));
+  assert.ok(waysFor('linux', currentRelease([release])).some((way) => way.kind === 'script'));
+});
+
+test("the install line fetches the site's own script, which names the same line", () => {
+  for (const line of Object.values(installScripts)) {
+    const match = /^curl -fsSL (https:\/\/skald\.icebit\.app(\/[\w.-]+)) \| sh$/.exec(line);
+    assert.ok(match, `${line} is not curl of a file on https://skald.icebit.app piped to sh`);
+    const script = readFileSync(new URL(`../public${match[2]}`, import.meta.url), 'utf8');
+    assert.ok(script.startsWith('#!/bin/sh\n'), `public${match[2]} is not a POSIX sh script`);
+    assert.ok(script.includes(`#   ${line}\n`), `public${match[2]} does not show the line it is run with`);
+  }
 });
