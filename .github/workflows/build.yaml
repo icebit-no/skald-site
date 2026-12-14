@@ -1,19 +1,17 @@
 name: Build and deploy
 
-# On every pull request and push to main, once a day and by hand: builds the site and runs its checks (npm test, then
-# npm run build, which fails when a page lacks its other language, has an inline script or style the content security
-# policy would refuse, loads anything from another host, links to a page or fragment that is not built, or when
-# _headers lacks the policy or the cache rules), once as it will be when Skald has a release out (src/fixtures/) and
-# once with Skald's releases as they are, then serves dist/ as Cloudflare Pages does and asks it for each kind of
-# address. On main, and only there, the deploy job uploads that dist/ to the Pages project skald-site; the daily run
-# lets «Sagaen» and the download button pick up a new Skald release. GitHub's own runners: the repository is public.
+# On every pull request and push to main, and when started by hand or by release-check.yaml, which does it when Skald
+# has a release the site does not show: builds the site and runs its checks (npm test, then npm run build, which fails
+# when a page lacks its other language, has an inline script or style the content security policy would refuse, loads
+# anything from another host, links to a page or fragment that is not built, or when _headers lacks the policy or the
+# cache rules), once as it will be when Skald has a release out (src/fixtures/) and once with Skald's releases as they
+# are, then serves dist/ as Cloudflare Pages does and asks it for each kind of address. On main, and only there, the
+# deploy job uploads that dist/ to the Pages project skald-site. GitHub's own runners: the repository is public.
 
 on:
   pull_request:
   push:
     branches: [main]
-  schedule:
-    - cron: "23 4 * * *"
   workflow_dispatch:
 
 permissions:

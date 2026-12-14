@@ -14,7 +14,7 @@ export function absoluteUrl(site: URL | string, lang: Lang, path: string): strin
 /**
  * sitemap.xml: every page in each language, each naming its other language and the default
  * (https://developers.google.com/search/docs/specialty/international/localized-versions#sitemap). No lastmod: the
- * site is built every day whether or not a page changed, and a date that changes daily says nothing.
+ * site is built whether or not a page changed, and a date that changes with every build says nothing.
  */
 export function sitemap(site: URL | string): string {
   const urls = sitePaths.flatMap((path) => {
