@@ -1,0 +1,58 @@
+name: Look for a new Skald release
+
+# Once an hour and by hand: compares Skald's releases with the ones the site shows, and starts build.yaml on main when
+# one is missing. A release in icebit-no/skald can start a workflow here only with a key to this repository, so this
+# repository asks instead; both lists are public, and the run's own token starts the build.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Compare Skald's releases with the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      # Starts build.yaml and follows its run.
+      actions: write
+      checks: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SITE: https://skald.icebit.app/
+    steps:
+      # «Sagaen» links to every release that is not a pre-release, so one without a link is not on the site.
+      - name: Look for a release the site does not show
+        id: look
+        run: |
+          set -euo pipefail
+          tags=$(gh api 'repos/icebit-no/skald/releases?per_page=100' \
+            --jq '.[] | select((.draft or .prerelease) | not) | .tag_name')
+          page=$(curl -fsSL --retry 3 --retry-all-errors "$SITE")
+          missing=""
+          for tag in $tags; do
+            grep -qF "/icebit-no/skald/releases/tag/$tag\"" <<< "$page" || missing="$missing $tag"
+          done
+          if [ -n "$missing" ]; then
+            echo "Not on $SITE:$missing" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "$SITE shows every release." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "missing=$missing" >> "$GITHUB_OUTPUT"
+
+      # Started on main rather than run as a part of this workflow, so it builds main as it is when its turn comes. It
+      # is followed to its end, so a build that fails fails this run too, and GitHub tells of it.
+      - name: Build and deploy the site
+        if: steps.look.outputs.missing != ''
+        run: |
+          set -euo pipefail
+          run=$(gh workflow run build.yaml -R "$GITHUB_REPOSITORY" --ref main)
+          echo "$run" | tee -a "$GITHUB_STEP_SUMMARY"
+          gh run watch "${run##*/}" -R "$GITHUB_REPOSITORY" --exit-status --interval 15

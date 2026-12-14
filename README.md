@@ -64,18 +64,18 @@ Upload). Cloudflare never builds the site or runs this repository's code; it ser
 
 ### CI
 
-`.github/workflows/build.yaml` runs on every pull request and push to `main`, once a day and by hand, on GitHub's own
-runners. The job **site** runs `npm test` and `npm run build` with its checks, once with the release fixture and once
-with Skald's releases as they are (with the run's `GITHUB_TOKEN`, so GitHub's limit is no concern). Then it installs
-Wrangler from `deploy/` and runs `npm run check:pages`: `wrangler pages dev` serves `dist/` with Pages' own routing
-and `_headers`, and the script asks it for `/`, `/nb`, `/nb/`, `/nb.html`, an unknown address, a stylesheet and a clip
+`.github/workflows/build.yaml` runs on every pull request and push to `main`, when Skald has a new release
+([below](#a-new-skald-release)) and by hand, on GitHub's own runners. The job **site** runs `npm test` and
+`npm run build` with its checks, once with the release fixture and once with Skald's releases as they are (with the
+run's `GITHUB_TOKEN`, so GitHub's limit is no concern). Then it installs Wrangler from `deploy/` and runs
+`npm run check:pages`: `wrangler pages dev` serves `dist/` with Pages' own routing and `_headers`, and the script asks it for `/`, `/nb`, `/nb/`, `/nb.html`, an unknown address, a stylesheet and a clip
 under `/_astro/`, an icon, `robots.txt` and `sitemap.xml`, and checks each answer's status and headers. A pull
 request stops there: it never deploys and never sees a secret.
 
 ### How a deploy runs
 
-On a push to `main`, once a day at 04:23 UTC (so «Sagaen» and the download button pick up a new Skald release) and by
-hand (`gh workflow run build.yaml -R icebit-no/skald-site --ref main`), the job **site** builds and checks the site
+On a push to `main`, when Skald has a new release ([below](#a-new-skald-release)) and by hand
+(`gh workflow run build.yaml -R icebit-no/skald-site --ref main`), the job **site** builds and checks the site
 as above and hands `dist/` on as an artifact. The job **deploy** then runs in the GitHub environment
 `cloudflare-pages`, which admits only `main` and holds the token. It takes only `deploy/` from the repository,
 installs Wrangler from its lock file without install scripts, and runs
@@ -85,12 +85,23 @@ yet, and the new deployment is live at once at https://skald-site.pages.dev and 
 Each run makes a new deployment, even when nothing changed; a Direct Upload is not one of the free plan's 500 builds a
 month, which count only Cloudflare's own Git builds. An older deployment can be put back from the project's
 Deployments in Cloudflare's dashboard (Rollback), as long as Pages keeps it: 30 days, or longer while it is among the
-project's 100 most recent. GitHub turns a scheduled workflow off after 60 days without activity in the repository;
-`gh workflow enable build.yaml -R icebit-no/skald-site` turns it on again.
+project's 100 most recent.
 
 Wrangler is in `deploy/` with its own lock file, not in the site's `package.json`: the workflow uses two of its
 commands (`pages deploy` and `pages dev`), and it pulls in 133 packages, workerd, Miniflare, esbuild and sharp among
 them, which the site's `npm ci` does not need. Dependabot keeps it up to date with the rest.
+
+### A new Skald release
+
+`.github/workflows/release-check.yaml` runs once an hour. It reads Skald's releases from GitHub and the front page of
+https://skald.icebit.app, and when «Sagaen» there lacks one that is not a pre-release, it starts `build.yaml` on
+`main` and follows it to its end, so a build that fails fails the check too. Otherwise it builds nothing. It needs no
+key: both lists are public, and the run's own token starts a workflow in its own repository. GitHub may start a
+scheduled run late; to have a release on the site at once, start `build.yaml` by hand.
+
+It looks only for releases that are missing. After the notes of a release are edited, or a release is deleted, build
+the site by hand. GitHub turns a scheduled workflow off after 60 days without activity in the repository;
+`gh workflow enable release-check.yaml -R icebit-no/skald-site` turns it on again.
 
 ### What Pages serves
 
