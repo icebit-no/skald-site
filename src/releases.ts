@@ -56,6 +56,14 @@ export function fullReleases(list: Release[]): Release[] {
   return list.filter((release) => !release.prerelease);
 }
 
+/** How many releases «Sagaen» shows open; the older ones wait folded under them. */
+export const sagaOpen = 3;
+
+/** «Sagaen»'s releases, newest first: the newest `sagaOpen` in view, the rest folded under them. */
+export function sagaParts(list: Release[]): { newest: Release[]; older: Release[] } {
+  return { newest: list.slice(0, sagaOpen), older: list.slice(sagaOpen) };
+}
+
 /** A token raises GitHub's limit for the build machine; without one the request is made anonymously. */
 function token(): string | undefined {
   return process.env.GITHUB_TOKEN?.trim() || undefined;

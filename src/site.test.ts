@@ -71,6 +71,13 @@ test('the text is «satt inn», never «limt inn»', () => {
   }
 });
 
+test('the fold in «Sagaen» counts the older releases, one in the singular', () => {
+  assert.equal(t('nn').sagaOlder(1), '1 eldre versjon');
+  assert.equal(t('nn').sagaOlder(5), '5 eldre versjonar');
+  assert.equal(t('nb').sagaOlder(1), '1 eldre versjon');
+  assert.equal(t('nb').sagaOlder(5), '5 eldre versjoner');
+});
+
 test('the title is the same words on both pages', () => {
   assert.equal(t('nb').title, t('nn').title);
 });
