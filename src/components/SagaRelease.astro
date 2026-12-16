@@ -1,0 +1,62 @@
+---
+// One release in «Sagaen»: its name, its date, its notes as GitHub renders them and a link to it on GitHub.
+// release-check.yaml looks for that link on the live page to tell whether the site shows the release.
+import { formatDate, type Lang } from '../i18n/languages';
+import { t } from '../i18n/ui';
+import type { Release } from '../releases';
+
+interface Props {
+  lang: Lang;
+  release: Release;
+}
+
+const { lang, release } = Astro.props;
+const text = t(lang);
+---
+
+<li>
+  <h3>{release.name}</h3>
+  <p class="date">
+    <time datetime={release.published.toISOString()}>{formatDate(release.published)}</time>
+  </p>
+  {release.html && <div class="notes" set:html={release.html} />}
+  <p class="more">
+    <a href={release.url}>{text.sagaReadOnGitHub}</a>
+  </p>
+</li>
+
+<style>
+  li {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--seam);
+  }
+
+  h3 {
+    font: 650 1.5rem/1.15 var(--display);
+  }
+
+  .date {
+    margin-top: 0.2rem;
+    font-size: 0.95rem;
+    color: var(--ash);
+  }
+
+  .notes {
+    margin-top: 0.8rem;
+    color: var(--bone);
+  }
+
+  .notes :global(:is(p, ul, ol)) {
+    margin: 0.6rem 0 0;
+  }
+
+  .notes :global(:is(h1, h2, h3, h4)) {
+    margin: 1rem 0 0;
+    font: 650 1.15rem/1.2 var(--display);
+  }
+
+  .more {
+    margin-top: 0.8rem;
+    font-size: 0.95rem;
+  }
+</style>

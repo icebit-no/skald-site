@@ -202,6 +202,8 @@ const nn = {
   sagaNone: 'Ingen versjonar enno. Den første kjem snart.',
   sagaAllOnGitHub: 'Versjonane på GitHub',
   sagaReadOnGitHub: 'Les på GitHub',
+  // The fold under the newest releases, which opens to show the older ones.
+  sagaOlder: (count: number) => (count === 1 ? '1 eldre versjon' : `${count} eldre versjonar`),
 
   footerFree: 'Skald er gratis og open kjeldekode under MIT-lisensen.',
   footerSkaldSource: 'Kjeldekoden til Skald',
@@ -396,6 +398,7 @@ const nb: Texts = {
   sagaNone: 'Ingen versjoner ennå. Den første kommer snart.',
   sagaAllOnGitHub: 'Versjonene på GitHub',
   sagaReadOnGitHub: 'Les på GitHub',
+  sagaOlder: (count: number) => (count === 1 ? '1 eldre versjon' : `${count} eldre versjoner`),
 
   footerFree: 'Skald er gratis og åpen kildekode under MIT-lisensen.',
   footerSkaldSource: 'Kildekoden til Skald',

@@ -1,16 +1,19 @@
 ---
-// «Sagaen»: the changelog, Skald's releases newest first. Pre-releases are left out.
-import { formatDate, type Lang } from '../i18n/languages';
+// «Sagaen»: the changelog, Skald's releases newest first. Pre-releases are left out. The newest three are in view;
+// the older ones are folded under them in a <details>, which opens without a script.
+import type { Lang } from '../i18n/languages';
 import { t } from '../i18n/ui';
 import { toRunes } from '../runes';
-import { fullReleases, releases, releasesUrl } from '../releases';
+import { fullReleases, releases, releasesUrl, sagaParts } from '../releases';
+import SagaRelease from './SagaRelease.astro';
 
 interface Props {
   lang: Lang;
 }
 
-const text = t(Astro.props.lang);
-const list = fullReleases(await releases());
+const { lang } = Astro.props;
+const text = t(lang);
+const { newest, older } = sagaParts(fullReleases(await releases()));
 ---
 
 <section class="section" id="sagaen" aria-labelledby="saga-heading">
@@ -19,25 +22,29 @@ const list = fullReleases(await releases());
     <h2 class="section-heading" id="saga-heading">{text.sagaHeading}</h2>
 
     {
-      list.length === 0 ? (
+      newest.length === 0 ? (
         <p class="none">
           {text.sagaNone} <a href={releasesUrl}>{text.sagaAllOnGitHub}</a>.
         </p>
       ) : (
         <ol class="releases">
-          {list.map((release) => (
-            <li>
-              <h3>{release.name}</h3>
-              <p class="date">
-                <time datetime={release.published.toISOString()}>{formatDate(release.published)}</time>
-              </p>
-              {release.html && <div class="notes" set:html={release.html} />}
-              <p class="more">
-                <a href={release.url}>{text.sagaReadOnGitHub}</a>
-              </p>
-            </li>
+          {newest.map((release) => (
+            <SagaRelease lang={lang} release={release} />
           ))}
         </ol>
+      )
+    }
+
+    {
+      older.length > 0 && (
+        <details class="older">
+          <summary>{text.sagaOlder(older.length)}</summary>
+          <ol class="releases">
+            {older.map((release) => (
+              <SagaRelease lang={lang} release={release} />
+            ))}
+          </ol>
+        </details>
       )
     }
   </div>
@@ -61,37 +68,50 @@ const list = fullReleases(await releases());
     list-style: none;
   }
 
-  .releases li {
+  /* The fold: a rule like each release's, and a line in the link colour with a chevron that turns when it opens. */
+  .older {
+    max-width: 44rem;
+    margin-top: 2rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--seam);
   }
 
-  h3 {
-    font: 650 1.5rem/1.15 var(--display);
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: fit-content;
+    color: var(--gold-hi);
+    font: 650 1.15rem/1.2 var(--display);
+    list-style: none;
+    cursor: pointer;
   }
 
-  .date {
-    margin-top: 0.2rem;
-    font-size: 0.95rem;
-    color: var(--ash);
+  summary::-webkit-details-marker {
+    display: none;
   }
 
-  .notes {
-    margin-top: 0.8rem;
+  summary::before {
+    content: '';
+    flex: none;
+    width: 0.45em;
+    height: 0.45em;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateX(-0.1em) rotate(-45deg);
+  }
+
+  .older[open] > summary::before {
+    transform: translateY(-0.1em) rotate(45deg);
+  }
+
+  summary:hover {
     color: var(--bone);
   }
 
-  .notes :global(:is(p, ul, ol)) {
-    margin: 0.6rem 0 0;
-  }
-
-  .notes :global(:is(h1, h2, h3, h4)) {
-    margin: 1rem 0 0;
-    font: 650 1.15rem/1.2 var(--display);
-  }
-
-  .more {
-    margin-top: 0.8rem;
-    font-size: 0.95rem;
+  summary:focus-visible {
+    outline: 2px solid var(--gold-hi);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 </style>
