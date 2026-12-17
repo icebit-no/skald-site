@@ -3,7 +3,7 @@ import OwnChart from './OwnChart.astro';
 import { toRunes } from '../runes';
 import { formatDecimal, type Lang } from '../i18n/languages';
 import { t } from '../i18n/ui';
-import { models, nationalLibraryUrl, paperUrl, scaleMax } from '../models';
+import { klangLicenceUrl, klangUrl, models, nationalLibraryUrl, paperUrl, scaleMax } from '../models';
 
 interface Props {
   lang: Lang;
@@ -67,7 +67,8 @@ const barWidth = (value: number) => `${((value / scaleMax) * 100).toFixed(2)}%`;
       {text.modelsNoteBefore} <a href={paperUrl}>{text.modelsNotePaper}</a> (arXiv 2402.01917){text.modelsNoteAfter}
     </p>
     <p class="note">
-      {text.creditBefore} <a href={nationalLibraryUrl}>Nasjonalbiblioteket (NbAiLab)</a>{' '}{text.creditAfter}
+      {text.creditNationalLibrary} <a href={nationalLibraryUrl}>Nasjonalbiblioteket (NbAiLab)</a>{' '}{text.creditKlang}{' '}
+      <a href={klangUrl}>Klang</a>{' '}{text.creditKlangLicence} <a href={klangLicenceUrl}>CC BY 4.0</a>{text.creditAfter}
     </p>
   </div>
 </section>
