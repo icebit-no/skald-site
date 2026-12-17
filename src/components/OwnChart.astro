@@ -13,7 +13,7 @@ interface Props {
 
 const text = t(Astro.props.lang);
 
-// The plot in the SVG's own units. It is tall for its width so the three names never meet, at 320 px too; y has 0 at
+// The plot in the SVG's own units. It is tall for its width so the names never meet, at 320 px too; y has 0 at
 // the bottom, so lower and further left is better.
 const plot = { left: 40, right: 308, top: 24, bottom: 244 };
 const xMax = 1.6;
@@ -25,26 +25,30 @@ const yTicks = [0, 4, 8, 12];
 const tick = (v: number) => (Number.isInteger(v) ? String(v) : formatDecimal(v));
 const gb = (v: number) => `${v < 1 ? v.toFixed(2).replace('.', ',') : formatDecimal(v)} GB`;
 
-const points = models
-  .filter((model) => model.own)
-  .map((model) => {
-    const own = model.own!;
-    const errors = formatDecimal(own.errors);
-    const time = `${formatDecimal(tenSeconds(own))} s`;
-    const size = gb(own.download);
-    const px = x(tenSeconds(own));
-    // A point near the right edge is named to its left.
-    const left = px > plot.right - 100;
-    return {
-      name: model.name,
-      px,
-      py: y(own.errors),
-      tx: left ? px - 10 : px + 10,
-      anchor: left ? 'end' : 'start',
-      numbers: `${errors} · ${time} · ${size}`,
-      alt: text.ownPoint(model.name, errors, time, size),
-    };
-  });
+const offered = models.flatMap(({ name, own }) =>
+  own ? [{ name, own, px: x(tenSeconds(own)), py: y(own.errors) }] : [],
+);
+const labelWidth = 135;
+const labelHeight = 30;
+
+const points = offered.map(({ name, own, px, py }) => {
+  const errors = formatDecimal(own.errors);
+  const time = `${formatDecimal(tenSeconds(own))} s`;
+  const size = gb(own.download);
+  // A point near the right edge is named to its left, and one with another point where its name would stand, under it.
+  const left = px > plot.right - 100;
+  const under = offered.some((other) => other.px > px && other.px < px + labelWidth && Math.abs(other.py - py) < labelHeight);
+  return {
+    name,
+    px,
+    py,
+    tx: under ? px - 5 : left ? px - 10 : px + 10,
+    ty: under ? py + 20 : py - 2,
+    anchor: left ? 'end' : 'start',
+    numbers: `${errors} · ${time} · ${size}`,
+    alt: text.ownPoint(name, errors, time, size),
+  };
+});
 ---
 
 <figure class="own">
@@ -64,8 +68,8 @@ const points = models
       points.map((p) => (
         <g class="point">
           <circle cx={p.px} cy={p.py} r="5" />
-          <text class="name" x={p.tx} y={p.py - 2} text-anchor={p.anchor}>{p.name}</text>
-          <text class="numbers" x={p.tx} y={p.py + 13} text-anchor={p.anchor}>{p.numbers}</text>
+          <text class="name" x={p.tx} y={p.ty} text-anchor={p.anchor}>{p.name}</text>
+          <text class="numbers" x={p.tx} y={p.ty + 15} text-anchor={p.anchor}>{p.numbers}</text>
         </g>
       ))
     }

@@ -10,8 +10,9 @@ const thomasNote = {
   lang: 'nn' as Lang,
   paragraphs: [
     'Skald vart til for å løyse mitt eige behov, å tolke nynorsk tale med diverse innslag av utviklar-engelsk til tekst så riktig som mogleg. På tvers av alle plattformane eg er på i dag (macOS, Windows, Linux), med minst mogleg oppsett og knot, og 100% lokalt.',
-    'I starten testa eg ut forskjellige applikasjonar, plugins og diverse. Der er fleire gode alternativ, men mange er knotete å sette opp, fungerer berre på ein plattform, eller klarer ikkje å forstå mi personlege blanding av nynorsk og utviklar-engelsk. Undervegs så oppdaga eg talemodellane til Nasjonalbiblioteket, og dei gav gode resultat til mitt bruk. Nasjonalbiblioteket AI Lab jobbar aktivt med desse modellane, og det vert spennande å følge med på arbeidet deira framover.',
-    'Skald er laga 100% med AI (Claude Code). Talemodellane er utvikla av Nasjonalbiblioteket AI Lab.',
+    'I starten testa eg ut forskjellige applikasjonar, plugins og diverse. Der er fleire gode alternativ, men mange er knotete å sette opp, fungerer berre på ein plattform, eller klarer ikkje å forstå mi personlege blanding av nynorsk og utviklar-engelsk.',
+    'Undervegs så oppdaga eg talemodellane til Nasjonalbiblioteket, og dei gav gode resultat til mitt bruk. Nasjonalbiblioteket AI Lab jobbar aktivt med desse modellane, og det vert spennande å følge med på arbeidet deira framover.',
+    'Skald er laga 100% med AI (Claude Code), og talemodellane kjem frå Nasjonalbiblioteket AI Lab og Klang.',
     'Skald er gratis og blir verande gratis.',
   ],
   signature: 'Helsing Thomas',
@@ -83,7 +84,7 @@ const nn = {
 
   modelsHeading: 'Talemodellane',
   modelsIntro:
-    'NB-Whisper er AI-modellen Whisper frå OpenAI, trena vidare av Nasjonalbiblioteket på norsk tale. Skald brukar NB-Whisper Large som standard. NB-ASR Bokfink og Nordlyd 1.7B, dei nyaste modellane til Nasjonalbiblioteket, kan du velje i staden.',
+    'NB-Whisper er AI-modellen Whisper frå OpenAI, trena vidare av Nasjonalbiblioteket på norsk tale. Skald brukar NB-Whisper Large som standard. NB-ASR Bokfink og Nordlyd 1.7B, dei nyaste modellane til Nasjonalbiblioteket, og Pianissimo frå Klang kan du velje i staden.',
   // Skald's own measurement of the models it offers, drawn above the paper's table and never on its scale.
   ownCaption: 'Tid og feil på nynorsk for modellane i Skald. Lågare og lenger til venstre er betre.',
   ownErrorsAxis: 'feil per 100 ord',
@@ -91,7 +92,7 @@ const nn = {
   ownPoint: (name: string, errors: string, time: string, size: string) =>
     `${name}: ${errors} feil per 100 ord, ${time} for 10 s tale, ${size} å laste ned`,
   ownNote:
-    'Skald si eiga måling, ikkje Nasjonalbiblioteket si: Thomas las 60 nynorske setningar med tre mikrofonar (USB, innebygd og om lag 1 m unna), 180 opptak og 1 893 ord, og Skald skreiv dei med kvar modell på ein Mac med M4 Pro og 48 GB minne, 2. desember 2026. Tida er kor lenge modellen arbeider med ti sekund tale, storleiken er fila Skald lastar ned. Tala kan ikkje samanliknast med FLEURS-tala under.',
+    'Skald si eiga måling, ikkje Nasjonalbiblioteket si: Thomas las 60 nynorske setningar med tre mikrofonar (USB, innebygd og om lag 1 m unna), 180 opptak og 1 893 ord, og Skald skreiv dei med kvar modell på ein Mac med M4 Pro og 48 GB minne, 15. desember 2026. Tida er kor lenge modellen arbeider med ti sekund tale, storleiken er fila Skald lastar ned. Tala kan ikkje samanliknast med FLEURS-tala under.',
   ownNoteLink: 'Målinga i Skald',
   modelsCaption: 'Feil per 100 ord på FLEURS, lågare er betre',
   modelColumn: 'Modell',
@@ -102,10 +103,12 @@ const nn = {
   modelsNoteBefore: 'Tala er frå',
   modelsNotePaper: 'artikkelen til Nasjonalbiblioteket om NB-Whisper',
   modelsNoteAfter:
-    ', målte på same måten for kvar modell på FLEURS, ei open samling med opplesne setningar. Bokfink og Nordlyd er ikkje målte på FLEURS, så dei står utan stolpe til dei er målte på same måten.',
-  creditBefore: 'Talemodellane er laga av',
+    ', målte på same måten for kvar modell på FLEURS, ei open samling med opplesne setningar. Bokfink, Nordlyd og Pianissimo er ikkje målte på FLEURS, så dei står utan stolpe til dei er målte på same måten.',
+  creditNationalLibrary: 'NB-Whisper, Bokfink og Nordlyd er laga av',
+  creditKlang: 'og delte under Apache 2.0-lisensen. Pianissimo er laga av',
+  creditKlangLicence: 'og delt under',
   creditAfter:
-    'og delte under Apache 2.0-lisensen. Skald lastar ned modellen frå Hugging Face første gongen appen startar.',
+    '. Skald lastar ned modellen frå Hugging Face første gongen appen startar.',
 
   agentsHeading: 'For AI-agentar',
   agentsIntroBefore: 'Alt du kan stille inn i Skald, kan ein agent stille inn med kommandoen',
@@ -142,7 +145,7 @@ const nn = {
     {
       question: 'Kostar Skald noko?',
       answer:
-        'Nei. Skald er gratis og open kjeldekode under MIT-lisensen, og talemodellane frå Nasjonalbiblioteket er delte under Apache 2.0-lisensen.',
+        'Nei. Skald er gratis og open kjeldekode under MIT-lisensen, og talemodellane er òg gratis: dei frå Nasjonalbiblioteket er delte under Apache 2.0-lisensen, og Pianissimo frå Klang under CC BY 4.0.',
     },
     {
       question: 'Verkar Skald utan nett?',
@@ -162,7 +165,7 @@ const nn = {
     {
       question: 'Kva for talemodell brukar Skald?',
       answer:
-        'NB-Whisper Large frå Nasjonalbiblioteket, som standard. NB-ASR Bokfink og Nordlyd 1.7B, dei nyaste modellane til Nasjonalbiblioteket, kan du velje i staden under Talemodell i innstillingane.',
+        'NB-Whisper Large frå Nasjonalbiblioteket, som standard. NB-ASR Bokfink og Nordlyd 1.7B, dei nyaste modellane til Nasjonalbiblioteket, og Pianissimo frå Klang kan du velje i staden under Talemodell i innstillingane.',
     },
     {
       question: 'Kan eg rette ord som Skald skriv feil?',
@@ -209,7 +212,7 @@ const nn = {
   footerSkaldSource: 'Kjeldekoden til Skald',
   footerSiteSource: 'Kjeldekoden til denne sida',
   footerFeedback: 'Tilbakemelding til skald@icebit.no',
-  footerModels: 'Talemodellar frå Nasjonalbiblioteket (Apache 2.0).',
+  footerModels: 'Talemodellar frå Nasjonalbiblioteket (Apache 2.0) og Klang (CC BY 4.0).',
   footerFonts: 'Skrifter: Eczar, Alegreya Sans, Noto Sans Runic og IBM Plex Mono (SIL Open Font License).',
   footerNoTracking: 'Ingen sporing, ingen informasjonskapslar.',
 
@@ -283,14 +286,14 @@ const nb: Texts = {
 
   modelsHeading: 'Talemodellene',
   modelsIntro:
-    'NB-Whisper er AI-modellen Whisper fra OpenAI, trent videre av Nasjonalbiblioteket på norsk tale. Skald bruker NB-Whisper Large som standard. NB-ASR Bokfink og Nordlyd 1.7B, Nasjonalbibliotekets nyeste modeller, kan du velge i stedet.',
+    'NB-Whisper er AI-modellen Whisper fra OpenAI, trent videre av Nasjonalbiblioteket på norsk tale. Skald bruker NB-Whisper Large som standard. NB-ASR Bokfink og Nordlyd 1.7B, Nasjonalbibliotekets nyeste modeller, og Pianissimo fra Klang kan du velge i stedet.',
   ownCaption: 'Tid og feil på nynorsk for modellene i Skald. Lavere og lenger til venstre er bedre.',
   ownErrorsAxis: 'feil per 100 ord',
   ownTimeAxis: 'sekunder for 10 s tale',
   ownPoint: (name: string, errors: string, time: string, size: string) =>
     `${name}: ${errors} feil per 100 ord, ${time} for 10 s tale, ${size} å laste ned`,
   ownNote:
-    'Skalds egen måling, ikke Nasjonalbibliotekets: Thomas leste 60 nynorske setninger med tre mikrofoner (USB, innebygd og omtrent 1 m unna), 180 opptak og 1 893 ord, og Skald skrev dem med hver modell på en Mac med M4 Pro og 48 GB minne, 2. desember 2026. Tiden er hvor lenge modellen arbeider med ti sekunder tale, størrelsen er filen Skald laster ned. Tallene kan ikke sammenlignes med FLEURS-tallene under.',
+    'Skalds egen måling, ikke Nasjonalbibliotekets: Thomas leste 60 nynorske setninger med tre mikrofoner (USB, innebygd og omtrent 1 m unna), 180 opptak og 1 893 ord, og Skald skrev dem med hver modell på en Mac med M4 Pro og 48 GB minne, 15. desember 2026. Tiden er hvor lenge modellen arbeider med ti sekunder tale, størrelsen er filen Skald laster ned. Tallene kan ikke sammenlignes med FLEURS-tallene under.',
   ownNoteLink: 'Målingen i Skald',
   modelsCaption: 'Feil per 100 ord på FLEURS, lavere er bedre',
   modelColumn: 'Modell',
@@ -301,10 +304,12 @@ const nb: Texts = {
   modelsNoteBefore: 'Tallene er fra',
   modelsNotePaper: 'Nasjonalbibliotekets artikkel om NB-Whisper',
   modelsNoteAfter:
-    ', målt på samme måte for hver modell på FLEURS, en åpen samling med opplest tale. Bokfink og Nordlyd er ikke målt på FLEURS, så de står uten stolpe til de er målt på samme måte.',
-  creditBefore: 'Talemodellene er laget av',
+    ', målt på samme måte for hver modell på FLEURS, en åpen samling med opplest tale. Bokfink, Nordlyd og Pianissimo er ikke målt på FLEURS, så de står uten stolpe til de er målt på samme måte.',
+  creditNationalLibrary: 'NB-Whisper, Bokfink og Nordlyd er laget av',
+  creditKlang: 'og delt under Apache 2.0-lisensen. Pianissimo er laget av',
+  creditKlangLicence: 'og delt under',
   creditAfter:
-    'og delt under Apache 2.0-lisensen. Skald laster ned modellen fra Hugging Face første gang appen starter.',
+    '. Skald laster ned modellen fra Hugging Face første gang appen starter.',
 
   agentsHeading: 'For AI-agenter',
   agentsIntroBefore: 'Alt du kan stille inn i Skald, kan en agent stille inn med kommandoen',
@@ -339,7 +344,7 @@ const nb: Texts = {
     {
       question: 'Koster Skald noe?',
       answer:
-        'Nei. Skald er gratis og åpen kildekode under MIT-lisensen, og talemodellene fra Nasjonalbiblioteket er delt under Apache 2.0-lisensen.',
+        'Nei. Skald er gratis og åpen kildekode under MIT-lisensen, og talemodellene er også gratis: de fra Nasjonalbiblioteket er delt under Apache 2.0-lisensen, og Pianissimo fra Klang under CC BY 4.0.',
     },
     {
       question: 'Virker Skald uten nett?',
@@ -359,7 +364,7 @@ const nb: Texts = {
     {
       question: 'Hvilken talemodell bruker Skald?',
       answer:
-        'NB-Whisper Large fra Nasjonalbiblioteket, som standard. NB-ASR Bokfink og Nordlyd 1.7B, Nasjonalbibliotekets nyeste modeller, kan du velge i stedet under Talemodell i innstillingene.',
+        'NB-Whisper Large fra Nasjonalbiblioteket, som standard. NB-ASR Bokfink og Nordlyd 1.7B, Nasjonalbibliotekets nyeste modeller, og Pianissimo fra Klang kan du velge i stedet under Talemodell i innstillingene.',
     },
     {
       question: 'Kan jeg rette ord som Skald skriver feil?',
@@ -404,7 +409,7 @@ const nb: Texts = {
   footerSkaldSource: 'Kildekoden til Skald',
   footerSiteSource: 'Kildekoden til denne siden',
   footerFeedback: 'Tilbakemelding til skald@icebit.no',
-  footerModels: 'Talemodeller fra Nasjonalbiblioteket (Apache 2.0).',
+  footerModels: 'Talemodeller fra Nasjonalbiblioteket (Apache 2.0) og Klang (CC BY 4.0).',
   footerFonts: 'Skrifter: Eczar, Alegreya Sans, Noto Sans Runic og IBM Plex Mono (SIL Open Font License).',
   footerNoTracking: 'Ingen sporing, ingen informasjonskapsler.',
 
