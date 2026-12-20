@@ -216,6 +216,36 @@ const nn = {
   footerFonts: 'Skrifter: Eczar, Alegreya Sans, Noto Sans Runic og IBM Plex Mono (SIL Open Font License).',
   footerNoTracking: 'Ingen sporing, ingen informasjonskapslar.',
 
+  // «Nedlastingar»: the open page at /stats, not linked from the site. The download counts come from GitHub, and the
+  // history from downloads.json on the site-data branch; both are public. «starta» and «oppdatert» take the dates the
+  // page is drawn with.
+  statsTitle: 'Nedlastingar – Skald',
+  statsDescription:
+    'Kor mange gonger Skald er lasta ned frå GitHub, over tid og per system. Opne tal, oppdaterte kvar dag.',
+  statsHeading: 'Nedlastingar',
+  statsIntro:
+    'Kor mange gonger filene til Skald er lasta ned frå GitHub. Tala er opne og kjem rett frå GitHub, og blir oppdaterte ein gong i døgnet.',
+  statsTotalLabel: 'nedlastingar totalt',
+  statsNone: 'Ingen nedlastingar enno.',
+  statsChartCaption: 'Nedlastingar totalt over tid',
+  statsChartAria: (total: string, from: string, to: string) =>
+    `Graf over nedlastingar totalt: ${total} den ${to}, frå ${from}.`,
+  statsGathering: 'Grafen samlar data frå i dag og fyllest etter kvart.',
+  statsAxisDownloads: 'nedlastingar',
+  statsPerVersionHeading: 'Per versjon',
+  statsVersionColumn: 'Versjon',
+  statsPublishedColumn: 'Gitt ut',
+  statsDownloadsColumn: 'Nedlastingar',
+  statsStarted: (date: string) => `Historikken starta ${date}.`,
+  statsUpdated: (date: string) => `Oppdatert ${date}.`,
+  statsCountNote:
+    'Tala tel filer, ikkje personar: lastar du ned på nytt eller på fleire system, tel kvar gong, og nedlastingar frå maskiner og mellomlager tel òg med. Berre nedlastingar frå GitHub er med – byggjer du Skald sjølv, syner det ikkje her.',
+  statsSourceBefore: 'Tala kjem rett frå',
+  statsSourceReleases: 'versjonane på GitHub',
+  statsSourceMiddle: ', og',
+  statsSourceHistory: 'historikken',
+  statsSourceAfter: 'ligg ope.',
+
   notFoundTitle: 'Fann ikkje sida',
   notFoundText: 'Adressa finst ikkje på skald.icebit.app.',
   notFoundHome: 'Til framsida',
@@ -412,6 +442,34 @@ const nb: Texts = {
   footerModels: 'Talemodeller fra Nasjonalbiblioteket (Apache 2.0) og Klang (CC BY 4.0).',
   footerFonts: 'Skrifter: Eczar, Alegreya Sans, Noto Sans Runic og IBM Plex Mono (SIL Open Font License).',
   footerNoTracking: 'Ingen sporing, ingen informasjonskapsler.',
+
+  // See nn; the stats page.
+  statsTitle: 'Nedlastinger – Skald',
+  statsDescription:
+    'Hvor mange ganger Skald er lastet ned fra GitHub, over tid og per system. Åpne tall, oppdatert hver dag.',
+  statsHeading: 'Nedlastinger',
+  statsIntro:
+    'Hvor mange ganger filene til Skald er lastet ned fra GitHub. Tallene er åpne og kommer rett fra GitHub, og oppdateres én gang i døgnet.',
+  statsTotalLabel: 'nedlastinger totalt',
+  statsNone: 'Ingen nedlastinger ennå.',
+  statsChartCaption: 'Nedlastinger totalt over tid',
+  statsChartAria: (total: string, from: string, to: string) =>
+    `Graf over nedlastinger totalt: ${total} den ${to}, fra ${from}.`,
+  statsGathering: 'Grafen samler data fra i dag og fylles etter hvert.',
+  statsAxisDownloads: 'nedlastinger',
+  statsPerVersionHeading: 'Per versjon',
+  statsVersionColumn: 'Versjon',
+  statsPublishedColumn: 'Utgitt',
+  statsDownloadsColumn: 'Nedlastinger',
+  statsStarted: (date: string) => `Historikken startet ${date}.`,
+  statsUpdated: (date: string) => `Oppdatert ${date}.`,
+  statsCountNote:
+    'Tallene teller filer, ikke personer: laster du ned på nytt eller på flere system, telles hver gang, og nedlastinger fra maskiner og mellomlager telles også med. Bare nedlastinger fra GitHub er med – bygger du Skald selv, vises det ikke her.',
+  statsSourceBefore: 'Tallene kommer rett fra',
+  statsSourceReleases: 'versjonene på GitHub',
+  statsSourceMiddle: ', og',
+  statsSourceHistory: 'historikken',
+  statsSourceAfter: 'ligger åpent.',
 
   notFoundTitle: 'Fant ikke siden',
   notFoundText: 'Adressen finnes ikke på skald.icebit.app.',

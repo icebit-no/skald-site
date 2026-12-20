@@ -22,8 +22,10 @@ npm ci --prefix deploy   # Wrangler, from its own lock file in deploy/
 npm run check:pages      # serves dist/ as Cloudflare Pages does and checks each kind of address and its headers
 ```
 
-The build reads Skald's releases from GitHub for «Sagaen» and the download button, so it needs the network;
-`SKALD_RELEASES_FILE=src/fixtures/releases-stable.json npm run build` builds from a fixture instead. The build fails
+The build reads Skald's releases from GitHub for «Sagaen», the download button and the stats page, and the stats
+page's day-by-day download history from the `site-data` branch ([below](#the-stats-page)), so it needs the network;
+`SKALD_RELEASES_FILE=src/fixtures/releases-stable.json SKALD_DOWNLOADS_FILE=src/fixtures/downloads.json npm run build`
+builds both from fixtures instead. The build fails
 when a page lacks its other language, has an inline script or style, loads anything from another host, has a broken
 internal link, names a canonical or alternate address that is not its own on https://skald.icebit.app, is missing from
 `sitemap.xml`, has a FAQPage question or answer it does not show, or when `_headers` lacks the security headers or
@@ -102,6 +104,25 @@ scheduled run late; to have a release on the site at once, start `build.yaml` by
 It looks only for releases that are missing. After the notes of a release are edited, or a release is deleted, build
 the site by hand. GitHub turns a scheduled workflow off after 60 days without activity in the repository;
 `gh workflow enable release-check.yaml -R icebit-no/skald-site` turns it on again.
+
+### The stats page
+
+`/stats` (bokmål at `/nb/stats`) shows how many times Skald has been downloaded from GitHub: the total, the total
+over time, by system and by version. The counts are GitHub's own `download_count` for each release file, which is
+public; the page counts the files a visitor installs and leaves the checksums and signatures out (`src/stats.ts`).
+The page is open to anyone who knows the address, but it is not linked from the site, it asks search engines not to
+index it, and it is left out of `sitemap.xml`; `check-dist.mjs` keeps the sitemap to the pages that do not ask to
+stay out of search.
+
+The total over time is not something GitHub keeps — its API gives only a running counter — so the site keeps it
+itself. `.github/workflows/stats-snapshot.yaml` runs once a day: it reads the counts and appends today's total to
+`downloads.json` on the **`site-data`** branch through the Contents API (`scripts/snapshot-downloads.mjs`), then, when
+the file changed, starts `build.yaml` on `main` so the site is built and deployed with the new point. The history is
+kept on `site-data` and not on `main` because `main` takes only pull requests (its ruleset), while `site-data` takes
+the daily push; both the branch and the counts are public. The build reads `downloads.json` from `site-data` the way
+it reads the releases (`src/history.ts`); before the first snapshot the file is not there and the page says it is
+gathering data. The snapshot job runs only this repository's own script, never the site's code, and never sees the
+Cloudflare token.
 
 ### What Pages serves
 

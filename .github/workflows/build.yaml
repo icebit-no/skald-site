@@ -38,11 +38,14 @@ jobs:
 
       - run: npm ci --no-audit --no-fund
       - run: npm test
-      # The download button and the install commands as they will be once a release is out, from a fixture.
+      # The download button and the install commands as they will be once a release is out, and the stats page with a
+      # fixed download history, both from fixtures, so this build asks GitHub for nothing.
       - run: npm run build
         env:
           SKALD_RELEASES_FILE: src/fixtures/releases-stable.json
-      # «Sagaen» reads Skald's releases; the job's token raises GitHub's limit for that request.
+          SKALD_DOWNLOADS_FILE: src/fixtures/downloads.json
+      # «Sagaen» reads Skald's releases and the stats page its download history; the job's token raises GitHub's limit
+      # for those requests.
       - run: npm run build
         env:
           GITHUB_TOKEN: ${{ github.token }}

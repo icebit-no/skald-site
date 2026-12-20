@@ -93,7 +93,9 @@ for (const page of pages) {
   }
 
   // Each page names its own address on the site as canonical, and its two languages and the default (nynorsk) as
-  // alternates; the 404 page names none of them and asks not to be indexed.
+  // alternates; the 404 page names none of them and asks not to be indexed. An ordinary page may still ask not to be
+  // indexed (an open but unlisted page, such as /stats): it then keeps its canonical and alternates, but is left out
+  // of the sitemap below, so a page is in the sitemap exactly when it does not ask to stay out of search.
   const canonicals = [...text.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]);
   const alternates = new Map([...text.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]*)"/g)].map((m) => [m[1], m[2]]));
   if (page === '/404.html') {
@@ -111,17 +113,18 @@ for (const page of pages) {
     for (const [hreflang, href] of [['nn', expected.nn], ['nb', expected.nb], ['x-default', expected.nn]]) {
       if (alternates.get(hreflang) !== href) problem(page, `has <link rel="alternate" hreflang="${hreflang}"> ${alternates.get(hreflang) ?? 'missing'}, not ${href}`);
     }
-    if (text.includes('<meta name="robots" content="noindex">')) problem(page, 'asks search engines not to index it');
   }
 }
 
-// sitemap.xml lists every page by its canonical address, the 404 page left out, and robots.txt names it.
+// sitemap.xml lists every page by its canonical address, the 404 page and any page that asks not to be indexed left
+// out, and robots.txt names it.
 const sitemapFile = join(dist, 'sitemap.xml');
+const noindex = (page) => html.get(page).includes('<meta name="robots" content="noindex">');
 if (!existsSync(sitemapFile)) {
   problem('sitemap.xml', 'is missing');
 } else {
   const listed = [...readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]).sort();
-  const indexed = pages.filter((page) => page !== '/404.html').map((page) => new URL(address(page), site).href).sort();
+  const indexed = pages.filter((page) => page !== '/404.html' && !noindex(page)).map((page) => new URL(address(page), site).href).sort();
   if (listed.join(' ') !== indexed.join(' ')) problem('sitemap.xml', `lists ${listed.join(', ')}, not ${indexed.join(', ')}`);
 }
 const robotsFile = join(dist, 'robots.txt');
