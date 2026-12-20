@@ -35,3 +35,14 @@ export function formatDate(date: Date): string {
 export function formatDecimal(value: number): string {
   return value.toFixed(1).replace('.', ',');
 }
+
+/** "1 893": Norwegian groups thousands with a space. */
+export function formatInteger(value: number): string {
+  return Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+/** "20.12.26": a short date for an axis tick, read in UTC. */
+export function formatShortDate(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(date.getUTCDate())}.${pad(date.getUTCMonth() + 1)}.${String(date.getUTCFullYear()).slice(2)}`;
+}

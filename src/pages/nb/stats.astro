@@ -1,0 +1,13 @@
+---
+// The open download-statistics page at /nb/stats, in bokmål. See ../stats.astro: not linked, noindex, left out of
+// the sitemap.
+import Base from '../../layouts/Base.astro';
+import DownloadStats from '../../components/DownloadStats.astro';
+import { t } from '../../i18n/ui';
+
+const text = t('nb');
+---
+
+<Base lang="nb" path="/stats" title={text.statsTitle} description={text.statsDescription} noindex>
+  <DownloadStats lang="nb" />
+</Base>

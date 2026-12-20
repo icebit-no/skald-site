@@ -1,0 +1,319 @@
+---
+// «Nedlastingar»: how many times Skald has been downloaded from GitHub, the total over time, by system and by
+// version. The counts come from the release files GitHub serves (src/releases.ts), read live at build time; the
+// day-by-day history comes from downloads.json on the site-data branch (src/history.ts), which the daily snapshot
+// keeps. Drawn at build time, one image to a screen reader, and it runs no script.
+import { formatDate, formatInteger, formatShortDate, type Lang } from '../i18n/languages';
+import { t } from '../i18n/ui';
+import { releases, releasesUrl } from '../releases';
+import { history, historyUrl } from '../history';
+import { countDownloads, releaseCounts, statsSystems, utcDate, withSnapshot } from '../stats';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const text = t(lang);
+
+const releaseList = await releases();
+const live = countDownloads(releaseList);
+const past = await history();
+
+// The newest point is today's live count, so the graph reaches the number shown above it even between the daily
+// snapshots; it is left out while there is nothing to count yet (a build from the release fixture).
+const today = utcDate();
+const snapshots = live.total > 0 ? withSnapshot(past, today, live).snapshots : past.snapshots;
+const points = snapshots.map((s) => ({ at: Date.parse(`${s.date}T00:00:00Z`), total: s.total }));
+const hasChart = points.length >= 1;
+const hasLine = points.length >= 2;
+
+// The plot in the SVG's own units; y has 0 at the bottom.
+const plot = { left: 46, right: 312, top: 16, bottom: 170 };
+const first = points[0];
+const last = points[points.length - 1];
+const xMin = first?.at ?? 0;
+const xMax = Math.max(last?.at ?? 0, xMin + 1);
+const topTotal = Math.max(live.total, ...points.map((p) => p.total), 0);
+
+/** The smallest round number at or above the highest total, so the y axis ends on a tidy figure. */
+function niceMax(value: number): number {
+  if (value <= 0) return 10;
+  const pow = 10 ** Math.floor(Math.log10(value));
+  for (const step of [1, 2, 2.5, 5, 10]) {
+    if (step * pow >= value) return step * pow;
+  }
+  return 10 * pow;
+}
+
+const yMax = niceMax(topTotal);
+const px = (at: number) => (hasLine ? plot.left + ((at - xMin) / (xMax - xMin)) * (plot.right - plot.left) : plot.right);
+const py = (value: number) => plot.bottom - (value / yMax) * (plot.bottom - plot.top);
+const xy = (p: { at: number; total: number }) => `${px(p.at).toFixed(1)} ${py(p.total).toFixed(1)}`;
+
+const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xy(p)}`).join(' ');
+const area = hasLine
+  ? `${line} L${px(last.at).toFixed(1)} ${plot.bottom} L${px(first.at).toFixed(1)} ${plot.bottom} Z`
+  : '';
+
+const yTicks = [0, yMax / 2, yMax];
+const xTicks = hasLine ? [first, last] : last ? [last] : [];
+
+const perSystem = statsSystems.map(({ id, name }) => ({ name, count: live.systems[id] }));
+const versions = releaseList
+  .map((release) => ({ tag: release.tag, url: release.url, published: release.published, total: releaseCounts(release).total }))
+  .filter((version) => version.total > 0);
+
+const started = first ? formatDate(new Date(first.at)) : '';
+const updated = formatDate(new Date(`${today}T00:00:00Z`));
+const chartAria = text.statsChartAria(formatInteger(topTotal), started, updated);
+---
+
+<section class="stats" aria-labelledby="stats-heading">
+  <div class="wrap">
+    <h1 class="section-heading" id="stats-heading">{text.statsHeading}</h1>
+    <p class="intro">{text.statsIntro}</p>
+
+    <div class="totals">
+      <p class="headline">
+        <span class="big">{formatInteger(live.total)}</span>
+        <span class="label">{text.statsTotalLabel}</span>
+      </p>
+      <dl class="systems">
+        {
+          perSystem.map((system) => (
+            <div>
+              <dt>{system.name}</dt>
+              <dd>{formatInteger(system.count)}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    {
+      hasChart ? (
+        <figure class="chart">
+          <figcaption>{text.statsChartCaption}</figcaption>
+          <svg viewBox="0 0 320 200" role="img" aria-label={chartAria}>
+            <g class="grid">
+              {yTicks.map((v) => <line x1={plot.left} x2={plot.right} y1={py(v)} y2={py(v)} />)}
+            </g>
+            <g class="ticks">
+              {yTicks.map((v) => <text x={plot.left - 8} y={py(v) + 4} text-anchor="end">{formatInteger(v)}</text>)}
+              {xTicks.map((p) => (
+                <text x={px(p.at)} y={plot.bottom + 18} text-anchor="middle">{formatShortDate(new Date(p.at))}</text>
+              ))}
+            </g>
+            <text class="axis" x="0" y="12">{text.statsAxisDownloads}</text>
+            {hasLine && <path class="area" d={area} />}
+            {hasLine && <path class="line" d={line} />}
+            {last && <circle class="now" cx={px(last.at)} cy={py(last.total)} r="4.5" />}
+          </svg>
+          {!hasLine && <p class="gathering">{text.statsGathering}</p>}
+        </figure>
+      ) : (
+        <p class="none">{text.statsNone}</p>
+      )
+    }
+
+    {
+      versions.length > 0 && (
+        <div class="per-version">
+          <h2 id="stats-versions">{text.statsPerVersionHeading}</h2>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{text.statsVersionColumn}</th>
+                <th scope="col">{text.statsPublishedColumn}</th>
+                <th scope="col" class="num">{text.statsDownloadsColumn}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {versions.map((version) => (
+                <tr>
+                  <th scope="row"><a href={version.url}>{version.tag}</a></th>
+                  <td>{formatDate(version.published)}</td>
+                  <td class="num">{formatInteger(version.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+    }
+
+    <p class="note">
+      {text.statsCountNote} {started && text.statsStarted(started)} {text.statsUpdated(updated)}
+    </p>
+    <p class="source">
+      {text.statsSourceBefore} <a href={releasesUrl}>{text.statsSourceReleases}</a>{text.statsSourceMiddle}{' '}
+      <a href={historyUrl}>{text.statsSourceHistory}</a> {text.statsSourceAfter}
+    </p>
+  </div>
+</section>
+
+<style>
+  .stats {
+    padding-block: clamp(3rem, 7vw, 5rem) 6rem;
+  }
+
+  .intro {
+    max-width: 40rem;
+    margin-top: 1rem;
+    color: var(--ash);
+  }
+
+  .totals {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 1.5rem 3rem;
+    margin-top: 2.5rem;
+  }
+
+  .headline {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .big {
+    font: 650 clamp(3rem, 2rem + 6vw, 5rem)/1 var(--display);
+    color: var(--gold-hi);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .label {
+    margin-top: 0.3rem;
+    color: var(--ash);
+  }
+
+  .systems {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 2.5rem;
+    margin: 0;
+  }
+
+  .systems dt {
+    color: var(--ash);
+    font-size: 1rem;
+  }
+
+  .systems dd {
+    margin: 0.1rem 0 0;
+    font: 650 1.8rem/1 var(--display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart {
+    max-width: 44rem;
+    margin: 3rem 0 0;
+  }
+
+  figcaption {
+    padding-bottom: 1rem;
+    font: 650 1.2rem/1.3 var(--display);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 40rem;
+    height: auto;
+    font-family: var(--body);
+  }
+
+  .grid line {
+    stroke: var(--seam);
+    stroke-width: 1;
+  }
+
+  .ticks text,
+  .axis {
+    font-size: 13px;
+    fill: var(--ash);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .area {
+    fill: var(--gold-hi);
+    opacity: 0.14;
+    stroke: none;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--gold-hi);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .now {
+    fill: var(--gold-hi);
+  }
+
+  .gathering {
+    margin-top: 1rem;
+    color: var(--ash);
+    font-size: 1rem;
+  }
+
+  .none {
+    max-width: 44rem;
+    margin-top: 2.5rem;
+    padding: 0.9rem 1.1rem;
+    border-left: 3px solid var(--seam);
+    background: var(--hearth);
+  }
+
+  .per-version {
+    max-width: 44rem;
+    margin-top: 3.5rem;
+  }
+
+  .per-version h2 {
+    font: 650 1.5rem/1.2 var(--display);
+  }
+
+  table {
+    width: 100%;
+    margin-top: 1.25rem;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: 0.6rem 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid var(--seam);
+  }
+
+  thead th {
+    color: var(--ash);
+    font: 500 0.95rem/1.2 var(--body);
+  }
+
+  tbody th {
+    font: 500 1.05rem/1.3 var(--mono);
+  }
+
+  .num {
+    text-align: right;
+  }
+
+  .note {
+    max-width: 44rem;
+    margin-top: 3rem;
+    color: var(--ash);
+    font-size: 1rem;
+  }
+
+  .source {
+    max-width: 44rem;
+    margin-top: 1rem;
+    font-size: 1rem;
+  }
+</style>

@@ -9,6 +9,8 @@ export const releasesUrl = `https://github.com/${repository}/releases`;
 export interface Asset {
   name: string;
   url: string;
+  /** How many times GitHub has served the file; a running total, read anew each build. */
+  downloads: number;
 }
 
 export interface Release {
@@ -32,7 +34,7 @@ export interface GitHubRelease {
   published_at: string | null;
   html_url: string;
   body_html?: string;
-  assets?: { name: string; browser_download_url: string }[];
+  assets?: { name: string; browser_download_url: string; download_count?: number }[];
 }
 
 /** The published releases, newest first: drafts and releases without a date are left out. */
@@ -46,7 +48,11 @@ export function toReleases(list: GitHubRelease[]): Release[] {
       url: release.html_url,
       html: release.body_html ?? '',
       prerelease: release.prerelease,
-      assets: (release.assets ?? []).map((asset) => ({ name: asset.name, url: asset.browser_download_url })),
+      assets: (release.assets ?? []).map((asset) => ({
+        name: asset.name,
+        url: asset.browser_download_url,
+        downloads: asset.download_count ?? 0,
+      })),
     }))
     .sort((a, b) => b.published.getTime() - a.published.getTime());
 }

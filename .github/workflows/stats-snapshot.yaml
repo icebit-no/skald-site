@@ -1,0 +1,64 @@
+name: Snapshot download counts
+
+# Once a day and by hand: reads Skald's release download counts from GitHub and appends today's total to
+# downloads.json on the site-data branch, which the stats page at /stats is drawn from. The branch, not main: main
+# takes only pull requests (its ruleset), while site-data takes a push, so the daily reading needs no pull request.
+# When the file changes, it starts build.yaml on main so the site is built and deployed with the new point; when a
+# day's reading is the same, it writes nothing and builds nothing. GitHub's own runner; the repository and the counts
+# are public. It runs only this repository's own script, never the site's code, and never sees the Cloudflare token.
+
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  # Writes downloads.json on site-data through the Contents API, and starts build.yaml.
+  contents: write
+  actions: write
+
+concurrency:
+  group: stats-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    name: Append today's download counts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The script reads Skald's releases and writes downloads.json with the run's own token.
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      # The script imports src/releases.ts and src/stats.ts, which need only Node; no npm install.
+      - id: snapshot
+        run: node scripts/snapshot-downloads.mjs
+
+      # Started on main rather than run here, so it builds main as it is; followed to its end, so a build that fails
+      # fails this run too.
+      - name: Build and deploy the site
+        if: steps.snapshot.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          gh workflow run build.yaml -R "$GITHUB_REPOSITORY" --ref main
+          # Wait for the dispatched run to appear, then follow it.
+          for _ in $(seq 1 20); do
+            id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow build.yaml --branch main \
+              --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$id" ] && break
+            sleep 3
+          done
+          if [ -z "${id:-}" ]; then
+            echo "Could not find the build run to follow." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "Following build run $id." | tee -a "$GITHUB_STEP_SUMMARY"
+          gh run watch "$id" -R "$GITHUB_REPOSITORY" --exit-status --interval 15

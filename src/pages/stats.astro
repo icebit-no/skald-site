@@ -1,0 +1,13 @@
+---
+// The open download-statistics page at /stats, in nynorsk. It is not linked from the site and asks search engines
+// not to index it (noindex, and left out of the sitemap): open to anyone who knows the address.
+import Base from '../layouts/Base.astro';
+import DownloadStats from '../components/DownloadStats.astro';
+import { t } from '../i18n/ui';
+
+const text = t('nn');
+---
+
+<Base lang="nn" path="/stats" title={text.statsTitle} description={text.statsDescription} noindex>
+  <DownloadStats lang="nn" />
+</Base>
