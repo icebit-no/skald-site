@@ -1,0 +1,13 @@
+{
+  "snapshots": [
+    {
+      "date": "2026-12-20",
+      "total": 176,
+      "systems": {
+        "macos": 66,
+        "windows": 70,
+        "linux": 40
+      }
+    }
+  ]
+}
