@@ -8,6 +8,15 @@
         "windows": 70,
         "linux": 40
       }
+    },
+    {
+      "date": "2026-12-21",
+      "total": 176,
+      "systems": {
+        "macos": 66,
+        "windows": 70,
+        "linux": 40
+      }
     }
   ]
 }
