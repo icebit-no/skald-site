@@ -53,6 +53,15 @@
         "windows": 70,
         "linux": 40
       }
+    },
+    {
+      "date": "2026-12-26",
+      "total": 178,
+      "systems": {
+        "macos": 67,
+        "windows": 71,
+        "linux": 40
+      }
     }
   ]
 }
