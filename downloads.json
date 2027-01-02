@@ -116,6 +116,15 @@
         "windows": 71,
         "linux": 41
       }
+    },
+    {
+      "date": "2027-01-02",
+      "total": 180,
+      "systems": {
+        "macos": 68,
+        "windows": 71,
+        "linux": 41
+      }
     }
   ]
 }
